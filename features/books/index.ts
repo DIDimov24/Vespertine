@@ -1,0 +1,8 @@
+export { Book3D } from './components/Book3D'
+export { BookCard } from './components/BookCard'
+export { BookRow } from './components/BookRow'
+export { TallyRail } from './components/TallyRail'
+export { PraiseCard } from './components/PraiseCard'
+export { useDominantColor } from './hooks/use-dominant-color'
+export type { Book } from './types'
+export { BOOKS, FEATURED_BOOK } from '@/shared/lib/mock-books'

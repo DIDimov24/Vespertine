@@ -1,0 +1,21 @@
+import Link from 'next/link'
+
+export function Footer() {
+  return (
+    <footer className="mt-auto border-t border-[var(--color-border)]/50 py-12 px-8">
+      <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div>
+          <span className="font-serif text-lg text-[var(--color-foreground)]/80">Vespertine</span>
+          <p className="text-xs text-[var(--color-muted-foreground)] mt-1">
+            A library for those who read at dusk.
+          </p>
+        </div>
+
+        <nav className="flex items-center gap-6 text-sm text-[var(--color-muted-foreground)]">
+          <Link href="/" className="hover:text-[var(--color-foreground)] transition-colors">Home</Link>
+          <Link href="/library" className="hover:text-[var(--color-foreground)] transition-colors">Library</Link>
+        </nav>
+      </div>
+    </footer>
+  )
+}
