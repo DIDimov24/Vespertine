@@ -1,6 +1,8 @@
 export { Book3D } from './components/Book3D'
 export { BookCard } from './components/BookCard'
 export { BookRow } from './components/BookRow'
+export { CoverFlip } from './components/CoverFlip'
+export { PageTurnOverlay } from './components/PageTurnOverlay'
 export { TallyRail } from './components/TallyRail'
 export { PraiseCard } from './components/PraiseCard'
 export { useDominantColor } from './hooks/use-dominant-color'

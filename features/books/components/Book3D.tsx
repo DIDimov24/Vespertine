@@ -17,6 +17,8 @@ type Book3DProps = {
   overrideRotateX?: MotionValue<number>
   className?: string
   layoutId?: string
+  /** Adds a bright rim + deeper drop shadow for stronger cover contrast. */
+  rimLight?: boolean
   onClick?: () => void
 }
 
@@ -67,6 +69,7 @@ export function Book3D({
   overrideRotateX,
   className,
   layoutId,
+  rimLight = false,
   onClick,
 }: Book3DProps) {
   const ref = useRef<HTMLDivElement>(null)
@@ -150,8 +153,10 @@ export function Book3D({
             overflow: 'hidden',
             borderRadius: '1px 3px 3px 1px',
             transform: `translateZ(${D}px)`,
-            boxShadow: 'inset -2px 0 6px rgba(0,0,0,0.2)',
-          }}
+            boxShadow: rimLight
+              ? 'inset -2px 0 6px rgba(0,0,0,0.25), inset 0 0 1px 1px rgba(255,255,255,0.25), 0 18px 50px rgba(0,0,0,0.55)'
+              : 'inset -2px 0 6px rgba(0,0,0,0.2)',
+        }}
         >
           <img
             src={cover}

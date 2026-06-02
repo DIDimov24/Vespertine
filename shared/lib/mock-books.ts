@@ -1,3 +1,19 @@
+export type Mood =
+  | 'Cozy'
+  | 'Melancholy'
+  | 'Adventurous'
+  | 'Cerebral'
+  | 'Unsettling'
+  | 'Hopeful'
+  | 'Romantic'
+  | 'Epic'
+  | 'Meditative'
+  | 'Bleak'
+  | 'Whimsical'
+  | 'Haunting'
+
+export type Availability = 'in-library' | 'preorder'
+
 export type Book = {
   id: string
   volumeInfo: {
@@ -16,12 +32,23 @@ export type Book = {
   dominantColor?: string
   praise?: { quote: string; attribution: string; role?: string }[]
   authorBio?: string
+  /** 0–5, one decimal */
+  rating: number
+  moods: Mood[]
+  /** ISO 639-1 code of the work's original language */
+  language: string
+  availability: Availability
+  /** ISO date (YYYY-MM-DD) the volume entered the library */
+  addedAt: string
 }
+
+/** The hand-authored part of each book; facet fields below are generated. */
+type BookSeed = Omit<Book, 'rating' | 'moods' | 'language' | 'availability' | 'addedAt'>
 
 const coverUrl = (isbn: string) =>
   `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg`
 
-export const BOOKS: Book[] = [
+const SEEDS: BookSeed[] = [
   {
     id: 'book-1',
     dominantColor: '#4a2d1a',
@@ -1072,22 +1099,24 @@ export const BOOKS: Book[] = [
   {
     id: 'book-47',
     volumeInfo: {
-      title: 'The Hitchhiker\'s Guide to the Galaxy',
-      authors: ['Douglas Adams'],
+      title: 'The Name of the Rose',
+      authors: ['Umberto Eco'],
       description:
-        'A witty science fiction comedy series following the misadventures of the last surviving man, Arthur Dent, following the demolition of Earth by a Vogon constructor fleet.',
-      publishedDate: '1979-10-12',
-      categories: ['Science Fiction', 'Comedy'],
-      pageCount: 193,
-      imageLinks: { thumbnail: coverUrl('9780345391803') },
+        'In 1327, Brother William of Baskerville arrives at a wealthy Italian abbey to attend a theological disputation, only to find the community shaken by a series of bizarre deaths. As the bodies accumulate, William turns detective, navigating a labyrinthine library, forbidden books, and the deadly politics of the medieval Church.',
+      publishedDate: '1980-01-01',
+      categories: ['Mystery', 'Historical Fiction'],
+      pageCount: 536,
+      imageLinks: { thumbnail: coverUrl('9780156001311') },
     },
     praise: [
       {
-        quote: 'Hilarious, irreverent, and thoroughly subversive of everything.',
-        attribution: 'Time Out',
-        role: 'Review',
+        quote: 'A brilliantly conceived murder mystery and a profound meditation on meaning itself.',
+        attribution: 'The New York Times',
+        role: 'Book Review',
       },
     ],
+    authorBio:
+      'Umberto Eco (1932–2016) was an Italian medievalist, semiotician, and novelist. His debut novel, The Name of the Rose, became an international bestseller. He was professor of semiotics at the University of Bologna.',
   },
   {
     id: 'book-48',
@@ -1246,22 +1275,24 @@ export const BOOKS: Book[] = [
   {
     id: 'book-55',
     volumeInfo: {
-      title: 'Giovanni\'s Room',
-      authors: ['James Baldwin'],
+      title: 'My Brilliant Friend',
+      authors: ['Elena Ferrante'],
       description:
-        'A young American in Paris finds himself caught between two loves in this lyrical, revolutionary novel. Baldwin breaks through cultural taboos to examine a story of desire and loss.',
-      publishedDate: '1956-01-01',
-      categories: ['Literary Fiction', 'Classic Literature'],
-      pageCount: 159,
-      imageLinks: { thumbnail: coverUrl('9780385334228') },
+        'Set in a poor but vibrant neighborhood on the outskirts of 1950s Naples, My Brilliant Friend traces the lifelong friendship and rivalry of two girls, Elena and Lila. It is a story of love, loyalty, and ferocious ambition — the first in a quartet that follows them across six tumultuous decades.',
+      publishedDate: '2011-01-01',
+      categories: ['Literary Fiction', 'Historical Fiction'],
+      pageCount: 331,
+      imageLinks: { thumbnail: coverUrl('9781609450786') },
     },
     praise: [
       {
-        quote: 'Beautifully written and deeply felt. A modern classic.',
-        attribution: 'The New Yorker',
+        quote: 'Ferrante writes with a ferocious, intimate intensity unlike anyone else.',
+        attribution: 'The Guardian',
         role: 'Review',
       },
     ],
+    authorBio:
+      'Elena Ferrante is the pseudonymous Italian author of the Neapolitan Novels. Her true identity remains unknown. Her books have been translated into more than forty languages and have sold millions of copies worldwide.',
   },
   {
     id: 'book-56',
@@ -1374,5 +1405,105 @@ export const BOOKS: Book[] = [
       'Fyodor Dostoevsky is widely considered one of the greatest novelists in the history of Russian and world literature. His works explore the psychological depths of the human soul with unparalleled intensity.',
   },
 ]
+
+// ── Facet generation ────────────────────────────────────────────────────────
+// The five facet fields (rating, moods, language, availability, addedAt) are
+// derived deterministically from each seed so the dataset is stable across
+// renders and refreshes. Values are plausible rather than authoritative.
+
+/** Original language by author (defaults to English). */
+const LANGUAGE_BY_AUTHOR: Record<string, string> = {
+  'Fyodor Dostoevsky': 'ru',
+  'Mikhail Bulgakov': 'ru',
+  'Alexandre Dumas': 'fr',
+  'Albert Camus': 'fr',
+  'Gabriel García Márquez': 'es',
+  'Isabel Allende': 'es',
+  'Carlos Ruiz Zafón': 'es',
+  'Juan Rulfo': 'es',
+  'Italo Calvino': 'it',
+  'Umberto Eco': 'it',
+  'Elena Ferrante': 'it',
+  'Hermann Hesse': 'de',
+  'Patrick Süskind': 'de',
+  'Paulo Coelho': 'pt',
+  'Liu Cixin': 'zh',
+  'Yuval Noah Harari': 'he',
+}
+
+/** Candidate moods per raw category; a book pools the moods of all its categories. */
+const CATEGORY_MOODS: Record<string, Mood[]> = {
+  Fantasy: ['Adventurous', 'Epic', 'Whimsical'],
+  'Science Fiction': ['Cerebral', 'Adventurous', 'Epic'],
+  'Literary Fiction': ['Melancholy', 'Meditative', 'Cerebral'],
+  'Classic Literature': ['Meditative', 'Melancholy', 'Epic'],
+  Classic: ['Meditative', 'Melancholy'],
+  Fiction: ['Meditative', 'Melancholy'],
+  Philosophy: ['Cerebral', 'Meditative'],
+  Psychology: ['Cerebral', 'Unsettling'],
+  'Non-Fiction': ['Cerebral', 'Meditative'],
+  Anthropology: ['Cerebral'],
+  History: ['Epic', 'Cerebral'],
+  'Historical Fiction': ['Epic', 'Melancholy', 'Meditative'],
+  'Magical Realism': ['Whimsical', 'Haunting', 'Meditative'],
+  Mystery: ['Unsettling', 'Cerebral'],
+  Gothic: ['Haunting', 'Unsettling', 'Bleak'],
+  'Gothic Horror': ['Haunting', 'Unsettling', 'Bleak'],
+  Comedy: ['Whimsical', 'Hopeful'],
+  Adventure: ['Adventurous', 'Epic'],
+  Memoir: ['Meditative', 'Hopeful', 'Melancholy'],
+  Autobiographical: ['Melancholy', 'Meditative'],
+  Contemporary: ['Romantic', 'Hopeful', 'Melancholy'],
+  'Post-Apocalyptic': ['Bleak', 'Unsettling'],
+  Western: ['Bleak', 'Adventurous'],
+  Mythology: ['Epic', 'Adventurous'],
+  'Short Stories': ['Meditative', 'Cerebral'],
+  Environmental: ['Meditative', 'Hopeful'],
+  'True Crime': ['Unsettling', 'Bleak'],
+  Modernism: ['Cerebral', 'Melancholy'],
+  Postmodern: ['Cerebral', 'Unsettling'],
+}
+
+/** Deterministic pseudo-random in [0, 1) from an integer seed. */
+function frac(n: number): number {
+  const x = Math.sin(n * 12.9898) * 43758.5453
+  return x - Math.floor(x)
+}
+
+const ADDED_BASE = Date.parse('2026-05-01T00:00:00Z')
+const DAY_MS = 86_400_000
+
+function enrich(seed: BookSeed, i: number): Book {
+  const pool: Mood[] = []
+  for (const category of seed.volumeInfo.categories) {
+    for (const mood of CATEGORY_MOODS[category] ?? []) {
+      if (!pool.includes(mood)) pool.push(mood)
+    }
+  }
+  if (pool.length === 0) pool.push('Meditative')
+
+  const moodCount = Math.min(pool.length, 1 + Math.floor(frac(i + 7) * 3))
+  const moods: Mood[] = []
+  let cursor = Math.floor(frac(i + 13) * pool.length)
+  while (moods.length < moodCount) {
+    const candidate = pool[cursor % pool.length]
+    if (!moods.includes(candidate)) moods.push(candidate)
+    cursor++
+  }
+
+  const author = seed.volumeInfo.authors[0] ?? ''
+  const addedDays = Math.floor(frac(i + 41) * 540 + i * 6)
+
+  return {
+    ...seed,
+    rating: Math.round((3.6 + frac(i + 21) * 1.3) * 10) / 10, // 3.6–4.9
+    moods,
+    language: LANGUAGE_BY_AUTHOR[author] ?? 'en',
+    availability: frac(i + 31) < 0.15 ? 'preorder' : 'in-library',
+    addedAt: new Date(ADDED_BASE - addedDays * DAY_MS).toISOString().slice(0, 10),
+  }
+}
+
+export const BOOKS: Book[] = SEEDS.map(enrich)
 
 export const FEATURED_BOOK = BOOKS[2]

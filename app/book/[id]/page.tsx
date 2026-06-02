@@ -3,32 +3,60 @@
 import { useEffect, useCallback, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
-import { BOOKS, Book3D, TallyRail, PraiseCard, useDominantColor } from '@/features/books'
+import {
+  BOOKS,
+  Book3D,
+  CoverFlip,
+  PageTurnOverlay,
+  TallyRail,
+  PraiseCard,
+  useDominantColor,
+} from '@/features/books'
+import type { Book } from '@/features/books'
+import { lastAmbient, rememberAmbient } from '@/shared/lib/ambient'
 
 export default function BookDetail() {
   const params = useParams<{ id: string }>()
   const id = params?.id
   const router = useRouter()
+  const reduce = useReducedMotion()
   const book = BOOKS.find(b => b.id === id)
   const idx = BOOKS.findIndex(b => b.id === id)
   const prevBook = idx > 0 ? BOOKS[idx - 1] : null
   const nextBook = idx < BOOKS.length - 1 ? BOOKS[idx + 1] : null
 
   const color = useDominantColor(book?.volumeInfo.imageLinks.thumbnail)
-  const [bgColor, setBgColor] = useState<string | null>(null)
+  const [turn, setTurn] = useState<{ dir: 'next' | 'prev' } | null>(null)
+
+  // Derived during render: prefer the freshly sampled hue, fall back to this
+  // book's known hue, then the previous book's so the ambient background
+  // crossfades smoothly across navigation instead of flashing.
+  const bgColor = color?.hex ?? book?.dominantColor ?? lastAmbient()
 
   useEffect(() => {
-    if (color?.hex) setBgColor(color.hex)
-    return () => setBgColor(null)
-  }, [color?.hex])
+    if (bgColor) rememberAmbient(bgColor)
+  }, [bgColor])
+
+  const goToBook = useCallback(
+    (target: Book | null, dir: 'next' | 'prev') => {
+      if (!target) return
+      if (reduce) {
+        router.push(`/book/${target.id}`)
+        return
+      }
+      setTurn({ dir })
+      window.setTimeout(() => router.push(`/book/${target.id}`), 300)
+    },
+    [reduce, router],
+  )
 
   const handleKey = useCallback((e: KeyboardEvent) => {
     if (e.key === 'Escape') router.push('/library')
-    if (e.key === 'ArrowLeft' && prevBook) router.push(`/book/${prevBook.id}`)
-    if (e.key === 'ArrowRight' && nextBook) router.push(`/book/${nextBook.id}`)
-  }, [router, prevBook, nextBook])
+    if (e.key === 'ArrowLeft') goToBook(prevBook, 'prev')
+    if (e.key === 'ArrowRight') goToBook(nextBook, 'next')
+  }, [router, prevBook, nextBook, goToBook])
 
   useEffect(() => {
     window.addEventListener('keydown', handleKey)
@@ -60,6 +88,12 @@ export default function BookDetail() {
         '--detail-fg': fgColor,
       } as React.CSSProperties}
     >
+      <AnimatePresence>
+        {turn && (
+          <PageTurnOverlay direction={turn.dir} color={bgColor ?? '#1b1b1b'} />
+        )}
+      </AnimatePresence>
+
       <AnimatePresence mode="popLayout">
         {(prevBook || nextBook) && (
           <motion.div
@@ -70,7 +104,7 @@ export default function BookDetail() {
             {prevBook ? (
               <motion.button
                 className="pointer-events-auto flex items-center gap-2 text-xs text-muted-foreground hover:text-(--color-foreground) transition-colors"
-                onClick={() => router.push(`/book/${prevBook.id}`)}
+                onClick={() => goToBook(prevBook, 'prev')}
                 whileHover={{ x: -3 }}
               >
                 <ChevronLeft size={14} />
@@ -80,7 +114,7 @@ export default function BookDetail() {
             {nextBook ? (
               <motion.button
                 className="pointer-events-auto flex items-center gap-2 text-xs text-muted-foreground hover:text-(--color-foreground) transition-colors"
-                onClick={() => router.push(`/book/${nextBook.id}`)}
+                onClick={() => goToBook(nextBook, 'next')}
                 whileHover={{ x: 3 }}
               >
                 {nextBook.volumeInfo.title.slice(0, 30)}
@@ -123,12 +157,7 @@ export default function BookDetail() {
             </span>
           </div>
 
-          <motion.div
-            className="shrink-0 flex items-center justify-center"
-            initial={{ scale: 0.85, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 80, damping: 18, delay: 0.05 }}
-          >
+          <CoverFlip id={book.id} className="shrink-0 flex items-center justify-center">
             <Book3D
               cover={volumeInfo.imageLinks.thumbnail}
               title={volumeInfo.title}
@@ -138,9 +167,9 @@ export default function BookDetail() {
               rotationY={-18}
               rotationX={4}
               interactive
-              layoutId={`book-${book.id}`}
+              rimLight
             />
-          </motion.div>
+          </CoverFlip>
 
           <motion.div
             className="flex-1 ml-12 md:ml-20 space-y-6 max-w-xl"
