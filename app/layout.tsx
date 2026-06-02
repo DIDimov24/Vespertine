@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { ThemeProvider, Navbar, Footer } from '@/shared';
+import { NuqsAdapter } from 'nuqs/adapters/next/app';
+import { ThemeProvider, Navbar, Footer, DuskAmbience } from '@/shared';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -14,13 +15,16 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        <ThemeProvider>
-          <div className="grain-overlay min-h-screen flex flex-col flex-1">
-            <Navbar />
-            <main className="flex-1 flex flex-col">{children}</main>
-            <Footer />
-          </div>
-        </ThemeProvider>
+        <NuqsAdapter>
+          <ThemeProvider>
+            <div className="grain-overlay min-h-screen flex flex-col flex-1">
+              <DuskAmbience />
+              <Navbar />
+              <main className="flex-1 flex flex-col">{children}</main>
+              <Footer />
+            </div>
+          </ThemeProvider>
+        </NuqsAdapter>
       </body>
     </html>
   );

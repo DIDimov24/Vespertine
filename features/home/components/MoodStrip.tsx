@@ -8,21 +8,25 @@ const MOODS = [
   {
     label: 'For a rainy afternoon',
     ids: ['book-3', 'book-8', 'book-56'],
+    moods: ['Cozy', 'Melancholy', 'Meditative'],
     bg: 'rgba(30,45,70,0.85)',
   },
   {
     label: 'Books that argue with each other',
     ids: ['book-10', 'book-39', 'book-33'],
+    moods: ['Cerebral'],
     bg: 'rgba(60,35,15,0.85)',
   },
   {
     label: 'Quietly subversive',
     ids: ['book-7', 'book-20', 'book-45'],
+    moods: ['Unsettling', 'Cerebral'],
     bg: 'rgba(20,50,35,0.85)',
   },
   {
     label: 'When the world feels too large',
     ids: ['book-14', 'book-22', 'book-50'],
+    moods: ['Meditative', 'Epic'],
     bg: 'rgba(50,20,40,0.85)',
   },
 ]
@@ -55,7 +59,7 @@ export function MoodStrip() {
                 viewport={{ once: true }}
                 transition={{ type: 'spring', stiffness: 80, damping: 20, delay: i * 0.08 }}
               >
-                <Link href="/library">
+                <Link href={`/library?m=${encodeURIComponent(mood.moods.join(','))}`}>
                   <motion.div
                     className="relative h-52 rounded-2xl overflow-hidden border border-[var(--color-border)]/40 cursor-pointer"
                     style={{ background: mood.bg }}
