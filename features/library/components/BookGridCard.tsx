@@ -4,7 +4,7 @@ import { useRef } from 'react'
 import Link from 'next/link'
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion'
 import { Star } from 'lucide-react'
-import type { Book } from '@/shared/lib/mock-books'
+import type { Book } from '@/shared/lib/types'
 import { formatReadingTime, readingTimeMinutes } from '@/shared/lib/book-facets'
 import { rememberCover } from '@/shared/lib/shared-cover'
 
@@ -61,43 +61,50 @@ export function BookGridCard({ book }: { book: Book }) {
         whileHover={reduce ? undefined : { y: -6, scale: 1.03 }}
         transition={{ type: 'spring', stiffness: 280, damping: 20 }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={volumeInfo.imageLinks.thumbnail}
-          alt={`Cover of ${volumeInfo.title}`}
-          loading="lazy"
-          className="h-full w-full object-cover"
-          onError={e => {
-            const img = e.currentTarget
-            img.style.display = 'none'
-            const parent = img.parentElement
-            if (parent) {
-              parent.style.background = glow
-              parent.style.display = 'flex'
-              parent.style.alignItems = 'center'
-              parent.style.justifyContent = 'center'
-              parent.style.padding = '12px'
-              const span = document.createElement('span')
-              span.textContent = volumeInfo.title
-              span.style.cssText =
-                'color:rgba(255,255,255,0.88);font-family:Fraunces,Georgia,serif;font-size:13px;text-align:center;line-height:1.35'
-              parent.appendChild(span)
-            }
-          }}
-        />
+        {volumeInfo.imageLinks.thumbnail ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={volumeInfo.imageLinks.thumbnail}
+              alt={`Cover of ${volumeInfo.title}`}
+              loading="lazy"
+              className="h-full w-full object-cover"
+              onError={e => {
+                const img = e.currentTarget
+                img.style.display = 'none'
+                const parent = img.parentElement
+                if (parent) {
+                  parent.style.background = glow
+                  parent.style.display = 'flex'
+                  parent.style.alignItems = 'center'
+                  parent.style.justifyContent = 'center'
+                  parent.style.padding = '12px'
+                  const span = document.createElement('span')
+                  span.textContent = volumeInfo.title
+                  span.style.cssText =
+                    'color:rgba(255,255,255,0.88);font-family:Fraunces,Georgia,serif;font-size:13px;text-align:center;line-height:1.35'
+                  parent.appendChild(span)
+                }
+              }}
+            />
+          </>
+        ) : (
+          <div
+            className="flex h-full w-full items-center justify-center p-3 text-center font-serif text-[13px] leading-snug text-white/90"
+            style={{ background: glow }}
+          >
+            {volumeInfo.title}
+          </div>
+        )}
 
         {/* Bottom scrim for legibility of the rating chip */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent" />
 
-        <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-black/40 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
-          <Star size={11} className="fill-amber-300 text-amber-300" aria-hidden />
-          {book.rating.toFixed(1)}
-        </div>
-
-        {book.availability === 'preorder' && (
-          <span className="absolute right-2 top-2 rounded-full bg-(--color-accent) px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-(--color-accent-foreground)">
-            Preorder
-          </span>
+        {book.googleRating != null && (
+          <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-black/40 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+            <Star size={11} className="fill-amber-300 text-amber-300" aria-hidden />
+            {book.googleRating.toFixed(1)}
+          </div>
         )}
       </motion.div>
 

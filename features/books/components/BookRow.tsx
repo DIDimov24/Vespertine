@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useCallback } from 'react'
 import { motion, useMotionValue, useSpring, animate } from 'framer-motion'
-import type { Book } from '@/shared/lib/mock-books'
+import type { Book } from '@/shared/lib/types'
 import { BookCard } from './BookCard'
 
 type BookRowProps = {

@@ -1,18 +1,19 @@
-"use client"
+import { fetchBooks } from '@/shared/lib/google-books'
+import { HomeSections } from '@/features/home'
 
-import { motion } from 'framer-motion'
-import { FeaturedHero, Manifesto, MoodStrip } from '@/features/home'
+export default async function Home() {
+  const books = await fetchBooks('subject:fiction')
+  const featured = books[0] ?? null
 
-export default function Home() {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.25 }}
-    >
-      <FeaturedHero />
-      <Manifesto />
-      <MoodStrip />
-    </motion.div>
-  )
+  if (!featured) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-8 text-center">
+        <p className="font-serif text-2xl text-(--color-foreground)">
+          The shelves are momentarily empty. Please try again shortly.
+        </p>
+      </div>
+    )
+  }
+
+  return <HomeSections featured={featured} books={books} />
 }

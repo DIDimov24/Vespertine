@@ -1,6 +1,6 @@
-"use client"
+'use client';
 
-import { motion } from 'framer-motion'
+import { motion } from 'framer-motion';
 
 export function Manifesto() {
   return (
@@ -26,9 +26,9 @@ export function Manifesto() {
           viewport={{ once: true }}
           transition={{ delay: 0.3 }}
         >
-          — George R. R. Martin
+          - George R. R. Martin
         </motion.p>
       </div>
     </section>
-  )
+  );
 }

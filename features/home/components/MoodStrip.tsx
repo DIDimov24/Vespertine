@@ -2,36 +2,32 @@
 
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { BOOKS } from '@/features/books'
+import type { Book } from '@/features/books'
 
 const MOODS = [
   {
     label: 'For a rainy afternoon',
-    ids: ['book-3', 'book-8', 'book-56'],
-    moods: ['Cozy', 'Melancholy', 'Meditative'],
+    genres: ['Fiction'],
     bg: 'rgba(30,45,70,0.85)',
   },
   {
     label: 'Books that argue with each other',
-    ids: ['book-10', 'book-39', 'book-33'],
-    moods: ['Cerebral'],
+    genres: ['Philosophy'],
     bg: 'rgba(60,35,15,0.85)',
   },
   {
     label: 'Quietly subversive',
-    ids: ['book-7', 'book-20', 'book-45'],
-    moods: ['Unsettling', 'Cerebral'],
+    genres: ['Literary Fiction'],
     bg: 'rgba(20,50,35,0.85)',
   },
   {
     label: 'When the world feels too large',
-    ids: ['book-14', 'book-22', 'book-50'],
-    moods: ['Meditative', 'Epic'],
+    genres: ['Fantasy'],
     bg: 'rgba(50,20,40,0.85)',
   },
 ]
 
-export function MoodStrip() {
+export function MoodStrip({ books }: { books: Book[] }) {
   return (
     <section className="px-8 md:px-16 pb-28">
       <div className="max-w-6xl mx-auto">
@@ -47,9 +43,7 @@ export function MoodStrip() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {MOODS.map((mood, i) => {
-            const moodBooks = mood.ids
-              .map(id => BOOKS.find(b => b.id === id))
-              .filter((b): b is NonNullable<typeof b> => Boolean(b))
+            const moodBooks = books.slice(i * 3, i * 3 + 3)
 
             return (
               <motion.div
@@ -59,7 +53,7 @@ export function MoodStrip() {
                 viewport={{ once: true }}
                 transition={{ type: 'spring', stiffness: 80, damping: 20, delay: i * 0.08 }}
               >
-                <Link href={`/library?m=${encodeURIComponent(mood.moods.join(','))}`}>
+                <Link href={`/library?g=${encodeURIComponent(mood.genres.join(','))}`}>
                   <motion.div
                     className="relative h-52 rounded-2xl overflow-hidden border border-[var(--color-border)]/40 cursor-pointer"
                     style={{ background: mood.bg }}
@@ -68,13 +62,17 @@ export function MoodStrip() {
                   >
                     <div className="absolute bottom-4 right-4 flex gap-1.5 opacity-40 group-hover:opacity-70">
                       {moodBooks.map(b => (
-                        <div key={b.id} className="w-6 h-20 rounded-sm overflow-hidden">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={b.volumeInfo.imageLinks.thumbnail}
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
+                        <div key={b.id} className="w-6 h-20 rounded-sm overflow-hidden bg-muted">
+                          {b.volumeInfo.imageLinks.thumbnail && (
+                            <>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={b.volumeInfo.imageLinks.thumbnail}
+                                alt=""
+                                className="w-full h-full object-cover"
+                              />
+                            </>
+                          )}
                         </div>
                       ))}
                     </div>

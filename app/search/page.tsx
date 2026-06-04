@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { fetchBooks } from '@/shared/lib/google-books'
 import { SearchResults } from '@/features/search'
 
 export default async function SearchPage({
@@ -7,9 +8,10 @@ export default async function SearchPage({
   searchParams: Promise<{ q?: string }>
 }) {
   const { q = '' } = await searchParams
+  const books = q.trim() ? await fetchBooks(q) : []
   return (
     <Suspense fallback={null}>
-      <SearchResults initialQuery={q} />
+      <SearchResults initialQuery={q} books={books} />
     </Suspense>
   )
 }

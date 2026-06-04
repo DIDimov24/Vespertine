@@ -11,7 +11,7 @@ import type { FacetKey, LibraryFilters } from '../hooks/use-library-filters'
 
 type FilterBarProps = {
   filters: LibraryFilters
-  options: Record<Exclude<FacetKey, never>, FilterOption[]>
+  options: Record<FacetKey, FilterOption[]>
   readingBounds: { min: number; max: number }
   onToggle: (key: FacetKey, value: string) => void
   onSort: (sort: SortKey) => void
@@ -20,11 +20,9 @@ type FilterBarProps = {
 
 const FACET_ORDER: { key: FacetKey; label: string }[] = [
   { key: 'genres', label: 'Genre' },
-  { key: 'moods', label: 'Mood' },
   { key: 'decades', label: 'Era' },
   { key: 'authors', label: 'Author' },
   { key: 'languages', label: 'Language' },
-  { key: 'availability', label: 'Availability' },
   { key: 'lengths', label: 'Length' },
 ]
 

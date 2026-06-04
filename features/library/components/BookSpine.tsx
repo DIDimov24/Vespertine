@@ -3,7 +3,7 @@
 import { useRef } from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
-import type { Book } from '@/shared/lib/mock-books'
+import type { Book } from '@/shared/lib/types'
 import { rememberCover } from '@/shared/lib/shared-cover'
 
 /** Deterministic warm earthy colour for spines whose cover hue isn't known. */
@@ -38,7 +38,7 @@ export function BookSpine({ book }: { book: Book }) {
         ref={ref}
         href={`/book/${book.id}`}
         onClick={handoff}
-        title={`${book.volumeInfo.title} — ${book.volumeInfo.authors.join(', ')}`}
+        title={`${book.volumeInfo.title} - ${book.volumeInfo.authors.join(', ')}`}
         className="group relative flex h-60 items-center justify-center overflow-hidden rounded-sm shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-(--color-ring) focus-visible:ring-offset-2 focus-visible:ring-offset-(--color-background)"
         style={{ width, background }}
       >
