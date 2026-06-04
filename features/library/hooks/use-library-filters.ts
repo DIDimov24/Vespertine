@@ -17,10 +17,8 @@ import { DEFAULT_SORT, SORTS, type SortKey } from '@/shared/lib/book-facets'
 export type FacetKey =
   | 'genres'
   | 'decades'
-  | 'moods'
   | 'authors'
   | 'languages'
-  | 'availability'
   | 'lengths'
 
 export type LibraryView = 'cover' | 'spine'
@@ -35,10 +33,8 @@ export type LibraryFilters = Record<FacetKey, string[]> & {
 const FACET_KEYS: FacetKey[] = [
   'genres',
   'decades',
-  'moods',
   'authors',
   'languages',
-  'availability',
   'lengths',
 ]
 
@@ -50,10 +46,8 @@ const parsers = {
   sort: parseAsStringLiteral(SORT_KEYS).withDefault(DEFAULT_SORT),
   genres: facetParser,
   decades: facetParser,
-  moods: facetParser,
   authors: facetParser,
   languages: facetParser,
-  availability: facetParser,
   lengths: facetParser,
   readingMax: parseAsInteger,
   view: parseAsStringLiteral(['cover', 'spine'] as const).withDefault('cover'),
@@ -64,10 +58,8 @@ const urlKeys = {
   sort: 'sort',
   genres: 'g',
   decades: 'd',
-  moods: 'm',
   authors: 'a',
   languages: 'l',
-  availability: 'av',
   lengths: 'len',
   readingMax: 'rt',
   view: 'view',
@@ -124,10 +116,8 @@ export function useLibraryFilters() {
     setFilters({
       genres: null,
       decades: null,
-      moods: null,
       authors: null,
       languages: null,
-      availability: null,
       lengths: null,
       readingMax: null,
     })

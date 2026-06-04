@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import { Book3D } from './Book3D'
-import type { Book } from '@/shared/lib/mock-books'
+import type { Book } from '@/shared/lib/types'
 
 type BookCardProps = {
   book: Book

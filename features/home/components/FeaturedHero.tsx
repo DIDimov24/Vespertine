@@ -11,12 +11,12 @@ import {
   useTransform,
 } from 'framer-motion'
 import { ArrowRight, BookOpen } from 'lucide-react'
-import { Book3D, FEATURED_BOOK, useDominantColor } from '@/features/books'
+import { Book3D, useDominantColor } from '@/features/books'
+import type { Book } from '@/features/books'
 import { rememberCover } from '@/shared/lib/shared-cover'
 import { cn } from '@/shared/lib/utils'
 
-export function FeaturedHero() {
-  const book = FEATURED_BOOK
+export function FeaturedHero({ book }: { book: Book }) {
   const { volumeInfo } = book
   const color = useDominantColor(volumeInfo.imageLinks.thumbnail)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -157,7 +157,7 @@ export function FeaturedHero() {
           <div className="flex items-center gap-3">
             <div className="w-12 h-px bg-[var(--color-primary)]/60" />
             <span className="text-xs text-[var(--color-muted-foreground)]">
-              {volumeInfo.publishedDate.slice(0, 4)} · {volumeInfo.categories[0]}
+              {[volumeInfo.publishedDate.slice(0, 4), volumeInfo.categories[0]].filter(Boolean).join(' · ')}
             </span>
           </div>
 

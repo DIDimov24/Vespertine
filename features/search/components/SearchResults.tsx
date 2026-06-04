@@ -4,35 +4,41 @@ import { useEffect, useRef, useState } from 'react'
 import { parseAsString, useQueryState } from 'nuqs'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Search } from 'lucide-react'
-import { BOOKS } from '@/features/books'
-import { searchBooks } from '@/shared/lib/search'
+import type { Book } from '@/shared/lib/types'
 import { cn } from '@/shared/lib/utils'
 import { SearchResultCard } from './SearchResultCard'
 
-export function SearchResults({ initialQuery }: { initialQuery: string }) {
+export function SearchResults({
+  initialQuery,
+  books,
+}: {
+  initialQuery: string
+  books: Book[]
+}) {
   const reduce = useReducedMotion()
 
-  const [urlQuery, setUrlQuery] = useQueryState(
+  // `shallow: false` makes nuqs re-run the server component (page.tsx) on
+  // change, so results are fetched server-side — no client fetch, no proxy.
+  const [, setUrlQuery] = useQueryState(
     'q',
-    parseAsString.withDefault(initialQuery).withOptions({ history: 'replace', scroll: false }),
+    parseAsString
+      .withDefault(initialQuery)
+      .withOptions({ history: 'replace', scroll: false, shallow: false }),
   )
-  const [value, setValue] = useState(urlQuery)
-  const [debounced, setDebounced] = useState(urlQuery)
+  const [value, setValue] = useState(initialQuery)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Debounce the input.
+  // Debounce the input into the URL; skip when it already matches what the
+  // server rendered to avoid a redundant navigation.
   useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), 220)
+    if (value === initialQuery) return
+    const t = setTimeout(() => {
+      setUrlQuery(value.trim() ? value : null)
+    }, 220)
     return () => clearTimeout(t)
-  }, [value])
+  }, [value, initialQuery, setUrlQuery])
 
-  // Reflect the debounced query into the URL so results are shareable.
-  useEffect(() => {
-    setUrlQuery(debounced.trim() ? debounced : null)
-  }, [debounced, setUrlQuery])
-
-  const matches = searchBooks(BOOKS, debounced)
-  const trimmed = debounced.trim()
+  const trimmed = value.trim()
 
   return (
     <div className="mx-auto w-full max-w-6xl px-8 pb-24 pt-28 md:px-16">
@@ -60,8 +66,8 @@ export function SearchResults({ initialQuery }: { initialQuery: string }) {
 
       {trimmed && (
         <p className="mt-5 text-sm text-muted-foreground" role="status" aria-live="polite">
-          <span className="font-medium text-(--color-foreground)">{matches.length}</span>
-          {matches.length === 1 ? ' match' : ' matches'} for “{trimmed}”
+          <span className="font-medium text-(--color-foreground)">{books.length}</span>
+          {books.length === 1 ? ' match' : ' matches'} for &ldquo;{trimmed}&rdquo;
         </p>
       )}
 
@@ -69,13 +75,13 @@ export function SearchResults({ initialQuery }: { initialQuery: string }) {
         <p className="mt-16 text-center font-serif text-xl text-muted-foreground">
           Begin typing to summon the volumes that match.
         </p>
-      ) : matches.length === 0 ? (
+      ) : books.length === 0 ? (
         <p className="mt-16 text-center font-serif text-xl text-muted-foreground">
-          Nothing found in the stacks for “{trimmed}”.
+          Nothing found in the stacks for &ldquo;{trimmed}&rdquo;.
         </p>
       ) : (
         <motion.ul
-          key={trimmed}
+          key={initialQuery}
           initial="hidden"
           animate="visible"
           variants={{
@@ -84,8 +90,8 @@ export function SearchResults({ initialQuery }: { initialQuery: string }) {
           }}
           className="mt-8 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
         >
-          {matches.map(match => (
-            <SearchResultCard key={match.book.id} match={match} query={trimmed} />
+          {books.map(book => (
+            <SearchResultCard key={book.id} book={book} />
           ))}
         </motion.ul>
       )}

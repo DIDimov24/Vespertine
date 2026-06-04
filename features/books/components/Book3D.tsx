@@ -158,26 +158,52 @@ export function Book3D({
               : 'inset -2px 0 6px rgba(0,0,0,0.2)',
         }}
         >
-          <img
-            src={cover}
-            alt={title}
-            draggable={false}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-            onError={e => {
-              const img = e.currentTarget
-              const p = img.parentElement!
-              img.style.display = 'none'
-              p.style.background = dominantColor
-              p.style.display = 'flex'
-              p.style.alignItems = 'center'
-              p.style.justifyContent = 'center'
-              p.style.padding = '16px'
-              const s = document.createElement('span')
-              s.textContent = title
-              s.style.cssText = `color:rgba(255,255,255,0.85);font-size:${fontSize}px;text-align:center;font-family:Fraunces,Georgia,serif;line-height:1.4`
-              p.appendChild(s)
-            }}
-          />
+          {cover ? (
+            <img
+              src={cover}
+              alt={title}
+              draggable={false}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              onError={e => {
+                const img = e.currentTarget
+                const p = img.parentElement!
+                img.style.display = 'none'
+                p.style.background = dominantColor
+                p.style.display = 'flex'
+                p.style.alignItems = 'center'
+                p.style.justifyContent = 'center'
+                p.style.padding = '16px'
+                const s = document.createElement('span')
+                s.textContent = title
+                s.style.cssText = `color:rgba(255,255,255,0.85);font-size:${fontSize}px;text-align:center;font-family:Fraunces,Georgia,serif;line-height:1.4`
+                p.appendChild(s)
+              }}
+            />
+          ) : (
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: dominantColor,
+                padding: 16,
+              }}
+            >
+              <span
+                style={{
+                  color: 'rgba(255,255,255,0.85)',
+                  fontSize,
+                  textAlign: 'center',
+                  fontFamily: 'Fraunces, Georgia, serif',
+                  lineHeight: 1.4,
+                }}
+              >
+                {title}
+              </span>
+            </div>
+          )}
         </div>
 
         <div

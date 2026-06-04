@@ -1,22 +1,37 @@
 import { Suspense } from 'react'
-import { BOOKS } from '@/shared/lib/mock-books'
+import { fetchBooks, buildGoogleBooksQuery } from '@/shared/lib/google-books'
 import { LibraryGrid } from '@/features/library'
 
-export default function Library() {
+type SearchParams = { [key: string]: string | string[] | undefined }
+
+function toArray(val: string | string[] | undefined): string[] {
+  if (!val) return []
+  return Array.isArray(val) ? val : val.split(',').filter(Boolean)
+}
+
+export default async function Library({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = await searchParams
+  const genres = toArray(params.g)
+  const authors = toArray(params.a)
+  const languages = toArray(params.l)
+
+  const query = buildGoogleBooksQuery({ genres, authors })
+  const langRestrict = languages.length === 1 ? languages[0] : undefined
+  const books = await fetchBooks(query, langRestrict)
+
   return (
     <div className="flex min-h-screen flex-col" style={{ background: 'var(--color-background)' }}>
       <div className="px-8 pb-10 pt-28 md:px-16">
         <span className="mb-3 block text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-          {BOOKS.length} volumes
+          {books.length} volumes
         </span>
         <h1 className="font-serif text-6xl font-medium leading-none tracking-tight text-(--color-foreground) md:text-7xl">
           The Library
         </h1>
       </div>
-
       <div className="flex-1 px-8 pb-24 md:px-16">
         <Suspense fallback={null}>
-          <LibraryGrid />
+          <LibraryGrid books={books} />
         </Suspense>
       </div>
     </div>

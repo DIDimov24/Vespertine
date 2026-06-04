@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Shuffle } from 'lucide-react'
-import type { Book } from '@/shared/lib/mock-books'
+import type { Book } from '@/shared/lib/types'
 import { cn } from '@/shared/lib/utils'
 
 /** Picks a random book from the current results with a small shuffle animation. */

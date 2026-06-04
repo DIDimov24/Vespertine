@@ -1,7 +1,7 @@
 "use client"
 
 import { motion, useReducedMotion } from 'framer-motion'
-import { BOOKS } from '@/features/books'
+import type { Book } from '@/shared/lib/types'
 import {
   bookDecade,
   decadeLabel,
@@ -14,7 +14,6 @@ import {
   uniqueDecades,
   uniqueGenres,
   uniqueLanguages,
-  MOODS,
   LENGTH_BUCKETS,
 } from '@/shared/lib/book-facets'
 import { useLibraryFilters, type FacetKey } from '../hooks/use-library-filters'
@@ -26,11 +25,6 @@ import { ViewToggle } from './ViewToggle'
 import { SurpriseButton } from './SurpriseButton'
 import type { FilterOption } from './FilterDropdown'
 
-const AVAILABILITY_OPTIONS: FilterOption[] = [
-  { value: 'in-library', label: 'In library' },
-  { value: 'preorder', label: 'Preorder' },
-]
-
 const LENGTH_OPTIONS: FilterOption[] = LENGTH_BUCKETS.map(b => ({ value: b.id, label: b.label }))
 const LENGTH_SHORT: Record<string, string> = { short: 'Short', medium: 'Medium', tome: 'Tome' }
 
@@ -38,36 +32,33 @@ function intersects(a: string[], b: string[]): boolean {
   return a.some(v => b.includes(v))
 }
 
-export function LibraryGrid() {
+export function LibraryGrid({ books }: { books: Book[] }) {
   const { filters, toggle, removeValue, setSort, setReadingMax, setView, clearAll } =
     useLibraryFilters()
   const reduce = useReducedMotion()
 
   const options = {
-    genres: uniqueGenres(BOOKS).map(g => ({ value: g, label: g })),
-    moods: MOODS.map(m => ({ value: m, label: m })),
-    decades: uniqueDecades(BOOKS).map(d => ({ value: String(d), label: decadeLabel(d) })),
-    authors: uniqueAuthors(BOOKS).map(a => ({ value: a, label: a })),
-    languages: uniqueLanguages(BOOKS).map(l => ({ value: l, label: languageLabel(l) })),
-    availability: AVAILABILITY_OPTIONS,
+    genres: uniqueGenres(books).map(g => ({ value: g, label: g })),
+    decades: uniqueDecades(books).map(d => ({ value: String(d), label: decadeLabel(d) })),
+    authors: uniqueAuthors(books).map(a => ({ value: a, label: a })),
+    languages: uniqueLanguages(books).map(l => ({ value: l, label: languageLabel(l) })),
     lengths: LENGTH_OPTIONS,
   }
 
   const readingBounds = (() => {
-    const times = BOOKS.map(readingTimeMinutes)
+    const times = books.map(readingTimeMinutes)
+    if (times.length === 0) return { min: 0, max: 600 }
     const min = Math.floor(Math.min(...times) / 30) * 30
     const max = Math.ceil(Math.max(...times) / 30) * 30
     return { min, max }
   })()
 
   const results = (() => {
-    const filtered = BOOKS.filter(book => {
+    const filtered = books.filter(book => {
       if (filters.genres.length && !intersects(genresOf(book), filters.genres)) return false
-      if (filters.moods.length && !intersects(book.moods, filters.moods)) return false
       if (filters.decades.length && !filters.decades.includes(String(bookDecade(book)))) return false
       if (filters.authors.length && !intersects(book.volumeInfo.authors, filters.authors)) return false
       if (filters.languages.length && !filters.languages.includes(book.language)) return false
-      if (filters.availability.length && !filters.availability.includes(book.availability)) return false
       if (filters.lengths.length && !filters.lengths.includes(lengthBucket(book.volumeInfo.pageCount))) return false
       if (filters.readingMax != null && readingTimeMinutes(book) > filters.readingMax) return false
       return true
@@ -81,13 +72,9 @@ export function LibraryGrid() {
       out.push({ id: `${key}:${value}`, label, onRemove: () => removeValue(key, value) })
 
     filters.genres.forEach(v => push('genres', v, v))
-    filters.moods.forEach(v => push('moods', v, v))
     filters.decades.forEach(v => push('decades', v, decadeLabel(Number(v))))
     filters.authors.forEach(v => push('authors', v, v))
     filters.languages.forEach(v => push('languages', v, languageLabel(v)))
-    filters.availability.forEach(v =>
-      push('availability', v, v === 'preorder' ? 'Preorder' : 'In library'),
-    )
     filters.lengths.forEach(v => push('lengths', v, LENGTH_SHORT[v] ?? v))
     if (filters.readingMax != null) {
       out.push({
@@ -119,7 +106,7 @@ export function LibraryGrid() {
       <ActiveChips
         chips={chips}
         resultCount={results.length}
-        total={BOOKS.length}
+        total={books.length}
         onClearAll={clearAll}
       />
 
@@ -149,7 +136,6 @@ export function LibraryGrid() {
         </motion.div>
       ) : (
         <motion.ul
-          // Re-key on the filter signature so the reveal replays when results change.
           key={`cover:${JSON.stringify(filters)}`}
           initial="hidden"
           whileInView="visible"

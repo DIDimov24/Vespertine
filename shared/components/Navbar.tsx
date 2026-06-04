@@ -12,34 +12,35 @@ import {
 } from 'framer-motion'
 import { Moon, Sun, Search, ArrowRight } from 'lucide-react'
 import { useTheme } from './ThemeProvider'
-import { BOOKS } from '@/features/books'
-import { searchBooks } from '@/shared/lib/search'
 import { cn } from '@/shared/lib/utils'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/shared/ui/dialog'
-
-const MAX_SUGGESTIONS = 6
+import { createClient } from '@/shared/lib/supabase/client'
+import { useAuthModal, UserAvatar } from '@/features/auth'
 
 export function Navbar() {
   const { theme, toggleTheme } = useTheme()
   const [scrolled, setScrolled] = useState(false)
   const [focused, setFocused] = useState(false)
   const [query, setQuery] = useState('')
-  const [debounced, setDebounced] = useState('')
-  const [activeIndex, setActiveIndex] = useState(-1)
-  const [signInOpen, setSignInOpen] = useState(false)
   const router = useRouter()
+
+  const supabase = createClient()
+  const { open: openAuthModal } = useAuthModal()
+  const [user, setUser] = useState<{ id: string; email?: string } | null>(null)
+  const [username, setUsername] = useState<string | null>(null)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const reduce = useReducedMotion()
   const inputRef = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
 
   const inputWidth = useMotionValue(220)
   const springWidth = useSpring(inputWidth, { stiffness: 300, damping: 28 })
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setMounted(true))
+    return () => cancelAnimationFrame(id)
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50)
@@ -52,9 +53,19 @@ export function Navbar() {
   }, [focused, inputWidth])
 
   useEffect(() => {
-    const t = setTimeout(() => setDebounced(query), 150)
-    return () => clearTimeout(t)
-  }, [query])
+    supabase.auth.getUser().then(({ data }) => setUser(data.user))
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
+      setUser(session?.user ?? null)
+      if (!session) { setUsername(null); return }
+      supabase
+        .from('profiles')
+        .select('username')
+        .eq('id', session.user.id)
+        .single()
+        .then(({ data }) => setUsername(data?.username ?? null))
+    })
+    return () => subscription.unsubscribe()
+  }, [supabase])
 
   // Close the dropdown when clicking outside the search form.
   useEffect(() => {
@@ -66,9 +77,15 @@ export function Navbar() {
     return () => document.removeEventListener('pointerdown', onPointer)
   }, [focused])
 
-  const suggestions = debounced.trim()
-    ? searchBooks(BOOKS, debounced).slice(0, MAX_SUGGESTIONS)
-    : []
+  // Close the user menu when clicking outside it.
+  useEffect(() => {
+    if (!dropdownOpen) return
+    const onPointer = (e: PointerEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setDropdownOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointer)
+    return () => document.removeEventListener('pointerdown', onPointer)
+  }, [dropdownOpen])
 
   const trimmed = query.trim()
   const open = focused && trimmed.length > 0
@@ -81,33 +98,13 @@ export function Navbar() {
     inputRef.current?.blur()
   }
 
-  const selectBook = (id: string) => {
-    router.push(`/book/${id}`)
-    setQuery('')
-    setFocused(false)
-    inputRef.current?.blur()
-  }
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (activeIndex >= 0 && suggestions[activeIndex]) {
-      selectBook(suggestions[activeIndex].book.id)
-    } else {
-      goToSearch(trimmed)
-    }
+    goToSearch(trimmed)
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (!open) return
-    if (e.key === 'ArrowDown') {
-      e.preventDefault()
-      setActiveIndex(i => Math.min(i + 1, suggestions.length - 1))
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault()
-      setActiveIndex(i => Math.max(i - 1, -1))
-    } else if (e.key === 'Escape') {
-      setFocused(false)
-    }
+    if (e.key === 'Escape') setFocused(false)
   }
 
   return (
@@ -151,19 +148,13 @@ export function Navbar() {
               <input
                 ref={inputRef}
                 value={query}
-                onChange={e => {
-                  setQuery(e.target.value)
-                  setActiveIndex(-1)
-                }}
+                onChange={e => setQuery(e.target.value)}
                 onFocus={() => setFocused(true)}
                 onKeyDown={handleKeyDown}
                 placeholder="Search books…"
                 role="combobox"
                 aria-expanded={open}
                 aria-controls="nav-search-listbox"
-                aria-activedescendant={
-                  activeIndex >= 0 ? `nav-search-option-${activeIndex}` : undefined
-                }
                 aria-autocomplete="list"
                 className={cn(
                   'w-full pl-8 pr-3 py-1.5 rounded-xl text-sm outline-none',
@@ -186,50 +177,13 @@ export function Navbar() {
                     transition={{ duration: 0.15 }}
                     className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-border bg-(--color-popover) shadow-2xl"
                   >
-                    {suggestions.map((match, i) => (
-                      <button
-                        key={match.book.id}
-                        type="button"
-                        id={`nav-search-option-${i}`}
-                        role="option"
-                        aria-selected={i === activeIndex}
-                        // Prevent the input from blurring before the click registers.
-                        onMouseDown={e => e.preventDefault()}
-                        onMouseEnter={() => setActiveIndex(i)}
-                        onClick={() => selectBook(match.book.id)}
-                        className={cn(
-                          'flex w-full items-center gap-3 px-3 py-2 text-left transition-colors',
-                          i === activeIndex ? 'bg-muted' : 'hover:bg-muted/60',
-                        )}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={match.book.volumeInfo.imageLinks.thumbnail}
-                          alt=""
-                          className="h-12 w-8 shrink-0 rounded-sm object-cover"
-                        />
-                        <span className="min-w-0">
-                          <span className="block truncate font-serif text-sm text-(--color-foreground)">
-                            {match.book.volumeInfo.title}
-                          </span>
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {match.book.volumeInfo.authors.join(', ')}
-                          </span>
-                        </span>
-                      </button>
-                    ))}
-
                     <button
                       type="button"
                       onMouseDown={e => e.preventDefault()}
                       onClick={() => goToSearch(trimmed)}
-                      className="flex w-full items-center justify-between gap-2 border-t border-border/60 px-3 py-2.5 text-left text-sm font-medium text-(--color-primary) hover:bg-muted/60"
+                      className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm font-medium text-(--color-primary) hover:bg-muted/60"
                     >
-                      <span className="truncate">
-                        {suggestions.length > 0
-                          ? `See all results for “${trimmed}”`
-                          : `Search for “${trimmed}”`}
-                      </span>
+                      <span className="truncate">Search for &ldquo;{trimmed}&rdquo;</span>
                       <ArrowRight size={14} aria-hidden />
                     </button>
                   </motion.div>
@@ -248,62 +202,56 @@ export function Navbar() {
               )}
               aria-label="Toggle theme"
             >
-              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              {/* Render the icon only after mount: the server has no resolved
+                  theme, so rendering it during SSR causes a hydration mismatch. */}
+              <span className="block size-4" suppressHydrationWarning>
+                {mounted ? (theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />) : null}
+              </span>
             </button>
 
-            <button
-              onClick={() => setSignInOpen(true)}
-              className={cn(
-                'px-3.5 py-1.5 rounded-xl text-sm font-medium',
-                'border border-border',
-                'text-(--color-foreground) hover:bg-muted/60',
-                'transition-colors',
-              )}
-            >
-              Sign in
-            </button>
+            {user ? (
+              <div className="relative" ref={menuRef}>
+                <button
+                  onClick={() => setDropdownOpen(o => !o)}
+                  className="flex items-center"
+                  aria-label="User menu"
+                >
+                  <UserAvatar username={username ?? user.email?.split('@')[0] ?? '?'} size={8} />
+                </button>
+                {dropdownOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-40 rounded-2xl border border-border bg-(--color-popover) shadow-xl py-1 z-50">
+                    <a
+                      href="/library/me"
+                      onClick={() => setDropdownOpen(false)}
+                      className="block px-4 py-2 text-sm text-(--color-foreground) hover:bg-muted/60"
+                    >
+                      My Library
+                    </a>
+                    <button
+                      onClick={async () => { await supabase.auth.signOut(); setDropdownOpen(false) }}
+                      className="block w-full text-left px-4 py-2 text-sm text-(--color-foreground) hover:bg-muted/60"
+                    >
+                      Sign out
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                onClick={openAuthModal}
+                className={cn(
+                  'px-3.5 py-1.5 rounded-xl text-sm font-medium',
+                  'border border-border',
+                  'text-(--color-foreground) hover:bg-muted/60',
+                  'transition-colors',
+                )}
+              >
+                Sign in
+              </button>
+            )}
           </div>
         </motion.nav>
       </div>
-
-      <Dialog open={signInOpen} onOpenChange={setSignInOpen}>
-        <DialogContent className="max-w-sm rounded-2xl bg-(--color-card) border-border p-8">
-          <DialogHeader>
-            <DialogTitle className="font-serif text-2xl font-medium text-(--color-foreground)">
-              Welcome back
-            </DialogTitle>
-            <DialogDescription className="text-muted-foreground">
-              Sign in to access your library.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-3 mt-2">
-            <input
-              type="email"
-              placeholder="Email"
-              className={cn(
-                'w-full px-4 py-2.5 rounded-xl text-sm outline-none',
-                'bg-muted/60 border border-border',
-                'text-(--color-foreground) placeholder:text-muted-foreground',
-                'focus:border-(--color-primary)/50 transition-colors',
-              )}
-            />
-            <input
-              type="password"
-              placeholder="Password"
-              className={cn(
-                'w-full px-4 py-2.5 rounded-xl text-sm outline-none',
-                'bg-muted/60 border border-border',
-                'text-(--color-foreground) placeholder:text-muted-foreground',
-                'focus:border-(--color-primary)/50 transition-colors',
-              )}
-            />
-            <button className="w-full py-2.5 rounded-xl text-sm font-medium bg-(--color-primary) text-(--color-primary-foreground) hover:opacity-90 transition-opacity">
-              Sign in
-            </button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </>
   )
 }

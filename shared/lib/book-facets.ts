@@ -1,22 +1,6 @@
-import type { Book, Mood } from './mock-books'
+import type { Book } from './types'
 
-// ── Moods & languages ────────────────────────────────────────────────────────
-
-/** Display order for the mood facet. */
-export const MOODS: Mood[] = [
-  'Cozy',
-  'Melancholy',
-  'Adventurous',
-  'Cerebral',
-  'Unsettling',
-  'Hopeful',
-  'Romantic',
-  'Epic',
-  'Meditative',
-  'Bleak',
-  'Whimsical',
-  'Haunting',
-]
+// ── Languages ────────────────────────────────────────────────────────────────
 
 export const LANGUAGE_LABELS: Record<string, string> = {
   en: 'English',
@@ -146,7 +130,6 @@ export type SortKey =
   | 'year-asc'
   | 'pages-asc'
   | 'pages-desc'
-  | 'added-desc'
   | 'rating-desc'
 
 export const DEFAULT_SORT: SortKey = 'title-asc'
@@ -159,7 +142,6 @@ export const SORTS: { id: SortKey; label: string }[] = [
   { id: 'year-asc', label: 'Year · oldest' },
   { id: 'pages-asc', label: 'Pages · shortest' },
   { id: 'pages-desc', label: 'Pages · longest' },
-  { id: 'added-desc', label: 'Recently added' },
   { id: 'rating-desc', label: 'Rating' },
 ]
 
@@ -179,10 +161,8 @@ export function sortComparator(key: SortKey): (a: Book, b: Book) => number {
       return (a, b) => a.volumeInfo.pageCount - b.volumeInfo.pageCount
     case 'pages-desc':
       return (a, b) => b.volumeInfo.pageCount - a.volumeInfo.pageCount
-    case 'added-desc':
-      return (a, b) => b.addedAt.localeCompare(a.addedAt)
     case 'rating-desc':
-      return (a, b) => b.rating - a.rating
+      return (a, b) => (b.googleRating ?? 0) - (a.googleRating ?? 0)
     case 'title-asc':
     default:
       return (a, b) => a.volumeInfo.title.localeCompare(b.volumeInfo.title)
