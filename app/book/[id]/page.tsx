@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { fetchBook } from '@/shared/lib/google-books';
+import { fetchBook } from '@/features/books/lib/books-db';
 import { createServerClient } from '@/shared/lib/supabase/server';
 import { BookDetail } from '@/features/books';
 

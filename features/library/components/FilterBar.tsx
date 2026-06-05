@@ -5,7 +5,7 @@ import {
   SORTS,
   formatReadingTime,
   type SortKey,
-} from '@/shared/lib/book-facets'
+} from '../lib/book-facets'
 import { FilterDropdown, type FilterOption } from './FilterDropdown'
 import type { FacetKey, LibraryFilters } from '../hooks/use-library-filters'
 

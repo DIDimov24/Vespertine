@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion'
 import { Star } from 'lucide-react'
 import type { Book } from '@/shared/lib/types'
-import { formatReadingTime, readingTimeMinutes } from '@/shared/lib/book-facets'
+import { formatReadingTime, readingTimeMinutes } from '../lib/book-facets'
 import { rememberCover } from '@/shared/lib/shared-cover'
 
 const FALLBACK_COLOR = '#3a2a1c'
@@ -67,7 +67,6 @@ export function BookGridCard({ book }: { book: Book }) {
             <img
               src={volumeInfo.imageLinks.thumbnail}
               alt={`Cover of ${volumeInfo.title}`}
-              loading="lazy"
               className="h-full w-full object-cover"
               onError={e => {
                 const img = e.currentTarget

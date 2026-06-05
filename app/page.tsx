@@ -1,8 +1,8 @@
-import { fetchBooks } from '@/shared/lib/google-books'
+import { fetchBooks } from '@/features/books/lib/books-db'
 import { HomeSections } from '@/features/home'
 
 export default async function Home() {
-  const books = await fetchBooks('subject:fiction')
+  const books = await fetchBooks({ limit: 40 })
   const featured = books[0] ?? null
 
   if (!featured) {

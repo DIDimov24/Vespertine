@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { parseAsString, useQueryState } from 'nuqs'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Search } from 'lucide-react'
@@ -16,9 +16,8 @@ export function SearchResults({
   books: Book[]
 }) {
   const reduce = useReducedMotion()
+  const [isPending, startTransition] = useTransition()
 
-  // `shallow: false` makes nuqs re-run the server component (page.tsx) on
-  // change, so results are fetched server-side — no client fetch, no proxy.
   const [, setUrlQuery] = useQueryState(
     'q',
     parseAsString
@@ -28,12 +27,12 @@ export function SearchResults({
   const [value, setValue] = useState(initialQuery)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Debounce the input into the URL; skip when it already matches what the
-  // server rendered to avoid a redundant navigation.
   useEffect(() => {
     if (value === initialQuery) return
     const t = setTimeout(() => {
-      setUrlQuery(value.trim() ? value : null)
+      startTransition(() => {
+        setUrlQuery(value.trim() ? value : null)
+      })
     }, 220)
     return () => clearTimeout(t)
   }, [value, initialQuery, setUrlQuery])
@@ -64,7 +63,7 @@ export function SearchResults({
         />
       </div>
 
-      {trimmed && (
+      {trimmed && !isPending && (
         <p className="mt-5 text-sm text-muted-foreground" role="status" aria-live="polite">
           <span className="font-medium text-(--color-foreground)">{books.length}</span>
           {books.length === 1 ? ' match' : ' matches'} for &ldquo;{trimmed}&rdquo;
@@ -74,6 +73,10 @@ export function SearchResults({
       {!trimmed ? (
         <p className="mt-16 text-center font-serif text-xl text-muted-foreground">
           Begin typing to summon the volumes that match.
+        </p>
+      ) : isPending ? (
+        <p className="mt-16 text-center font-serif text-xl text-muted-foreground animate-pulse">
+          Searching the stacks…
         </p>
       ) : books.length === 0 ? (
         <p className="mt-16 text-center font-serif text-xl text-muted-foreground">

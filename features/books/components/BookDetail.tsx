@@ -12,7 +12,7 @@ import {
   useDominantColor,
 } from '@/features/books'
 import type { Book } from '@/features/books'
-import { lastAmbient, rememberAmbient } from '@/shared/lib/ambient'
+import { lastAmbient, rememberAmbient } from '../lib/ambient'
 import { BookActions } from './BookActions'
 import { BookComments } from './BookComments'
 
