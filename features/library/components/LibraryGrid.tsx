@@ -22,6 +22,7 @@ import { useLibraryFilters, type FacetKey } from '../hooks/use-library-filters';
 import { FilterBar } from './FilterBar';
 import { ActiveChips, type Chip } from './ActiveChips';
 import { BookGridCard } from './BookGridCard';
+import { BookGridCardSkeleton } from './BookGridCardSkeleton';
 import { BookSpine } from './BookSpine';
 import { ViewToggle } from './ViewToggle';
 import { SurpriseButton } from './SurpriseButton';
@@ -202,18 +203,23 @@ export function LibraryGrid({ books }: { books: Book[] }) {
               <BookGridCard book={book} />
             </motion.li>
           ))}
+          {loadingMore &&
+            Array.from({ length: 12 }).map((_, i) => (
+              <li key={`skeleton-${i}`}>
+                <BookGridCardSkeleton />
+              </li>
+            ))}
         </ul>
       )}
 
-      {hasMore && (
+      {hasMore && !loadingMore && (
         <div className="flex justify-center pt-4 pb-2">
           <button
             type="button"
             onClick={handleLoadMore}
-            disabled={loadingMore}
-            className="rounded-2xl border border-border bg-(--color-card) px-8 py-3 text-sm font-medium text-(--color-foreground) transition-colors hover:border-(--color-primary)/50 hover:bg-(--color-primary)/5 disabled:opacity-50"
+            className="rounded-2xl border border-border bg-(--color-card) px-8 py-3 text-sm font-medium text-(--color-foreground) transition-colors hover:border-(--color-primary)/50 hover:bg-(--color-primary)/5"
           >
-            {loadingMore ? 'Loading…' : 'Show more'}
+            Show more
           </button>
         </div>
       )}

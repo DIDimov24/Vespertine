@@ -1,4 +1,3 @@
-import { Suspense } from 'react'
 import { fetchBooks } from '@/features/books/lib/books-db'
 import { LibraryGrid, BackToTop } from '@/features/library'
 
@@ -32,9 +31,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
         </h1>
       </div>
       <div className="flex-1 px-8 pb-24 md:px-16">
-        <Suspense fallback={null}>
-          <LibraryGrid key={`${genres.join(',')}-${authors.join(',')}-${languages.join(',')}`} books={books} />
-        </Suspense>
+        <LibraryGrid key={`${genres.join(',')}-${authors.join(',')}-${languages.join(',')}`} books={books} />
       </div>
       <BackToTop />
     </div>
