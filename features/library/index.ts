@@ -1,2 +1,2 @@
-export { Stars } from './components/Stars'
-export { LibraryGrid } from './components/LibraryGrid'
+export { LibraryGrid } from './components/LibraryGrid';
+export { BackToTop } from './components/BackToTop';

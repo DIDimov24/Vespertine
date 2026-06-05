@@ -1,1 +1,1 @@
-export type { Book } from '@/shared/lib/types'
+export type { Book } from '@/shared/lib/types';

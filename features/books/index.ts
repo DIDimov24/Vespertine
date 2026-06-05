@@ -1,12 +1,10 @@
-export { Book3D } from './components/Book3D'
-export { BookCard } from './components/BookCard'
-export { BookRow } from './components/BookRow'
-export { CoverFlip } from './components/CoverFlip'
-export { PageTurnOverlay } from './components/PageTurnOverlay'
-export { TallyRail } from './components/TallyRail'
-export { PraiseCard } from './components/PraiseCard'
-export { BookDetail } from './components/BookDetail'
-export { BookActions } from './components/BookActions'
-export { BookComments } from './components/BookComments'
-export { useDominantColor } from './hooks/use-dominant-color'
-export type { Book } from './types'
+export { Book3D } from './components/Book3D';
+export { BookCard } from './components/BookCard';
+export { CoverFlip } from './components/CoverFlip';
+export { TallyRail } from './components/TallyRail';
+export { PraiseCard } from './components/PraiseCard';
+export { BookDetail } from './components/BookDetail';
+export { BookActions } from './components/BookActions';
+export { BookComments } from './components/BookComments';
+export { useDominantColor } from './hooks/use-dominant-color';
+export type { Book } from './types';

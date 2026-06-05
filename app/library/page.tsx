@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
-import { fetchBooks, buildGoogleBooksQuery } from '@/shared/lib/google-books'
-import { LibraryGrid } from '@/features/library'
+import { fetchBooks } from '@/features/books/lib/books-db'
+import { LibraryGrid, BackToTop } from '@/features/library'
 
 type SearchParams = { [key: string]: string | string[] | undefined }
 
@@ -15,9 +15,11 @@ export default async function Library({ searchParams }: { searchParams: Promise<
   const authors = toArray(params.a)
   const languages = toArray(params.l)
 
-  const query = buildGoogleBooksQuery({ genres, authors })
-  const langRestrict = languages.length === 1 ? languages[0] : undefined
-  const books = await fetchBooks(query, langRestrict)
+  const books = await fetchBooks({
+    genres: genres.length ? genres : undefined,
+    authors: authors.length ? authors : undefined,
+    language: languages.length === 1 ? languages[0] : undefined,
+  })
 
   return (
     <div className="flex min-h-screen flex-col" style={{ background: 'var(--color-background)' }}>
@@ -31,9 +33,10 @@ export default async function Library({ searchParams }: { searchParams: Promise<
       </div>
       <div className="flex-1 px-8 pb-24 md:px-16">
         <Suspense fallback={null}>
-          <LibraryGrid books={books} />
+          <LibraryGrid key={`${genres.join(',')}-${authors.join(',')}-${languages.join(',')}`} books={books} />
         </Suspense>
       </div>
+      <BackToTop />
     </div>
   )
 }

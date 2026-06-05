@@ -1,6 +1,4 @@
-import type { Book } from './types'
-
-// ── Languages ────────────────────────────────────────────────────────────────
+import type { Book } from '@/shared/lib/types'
 
 export const LANGUAGE_LABELS: Record<string, string> = {
   en: 'English',
@@ -18,9 +16,6 @@ export function languageLabel(code: string): string {
   return LANGUAGE_LABELS[code] ?? code.toUpperCase()
 }
 
-// ── Reading time ─────────────────────────────────────────────────────────────
-
-/** Minutes of reading per page. */
 export const READING_PACE = 1.5
 
 export function readingTimeMinutes(book: Book): number {
@@ -33,8 +28,6 @@ export function formatReadingTime(min: number): string {
   if (h === 0) return `${m}m`
   return m === 0 ? `${h}h` : `${h}h ${m}m`
 }
-
-// ── Author / year / decade ───────────────────────────────────────────────────
 
 export function authorSurname(book: Book): string {
   const author = book.volumeInfo.authors[0] ?? ''
@@ -55,8 +48,6 @@ export function decadeLabel(decade: number): string {
   return decade > 0 ? `${decade}s` : 'Unknown'
 }
 
-// ── Length buckets ───────────────────────────────────────────────────────────
-
 export type LengthBucket = 'short' | 'medium' | 'tome'
 
 export const LENGTH_BUCKETS: { id: LengthBucket; label: string }[] = [
@@ -75,10 +66,7 @@ export function lengthBucketLabel(id: string): string {
   return LENGTH_BUCKETS.find(b => b.id === id)?.label ?? id
 }
 
-// ── Genre normalization ──────────────────────────────────────────────────────
-// Raw `categories` are inconsistent; collapse them into a tidy, controlled set.
-// A value of `null` drops the raw tag (it's a theme/setting, not a genre).
-
+// Raw `categories` from Open Library are inconsistent; null drops a tag that's a theme, not a genre.
 const GENRE_MAP: Record<string, string | null> = {
   Fantasy: 'Fantasy',
   'Science Fiction': 'Science Fiction',
@@ -119,8 +107,6 @@ export function genresOf(book: Book): string[] {
   }
   return out.length > 0 ? out : ['Fiction']
 }
-
-// ── Sorting ──────────────────────────────────────────────────────────────────
 
 export type SortKey =
   | 'title-asc'
@@ -168,8 +154,6 @@ export function sortComparator(key: SortKey): (a: Book, b: Book) => number {
       return (a, b) => a.volumeInfo.title.localeCompare(b.volumeInfo.title)
   }
 }
-
-// ── Facet option lists (derived from a book set) ─────────────────────────────
 
 export function uniqueGenres(books: Book[]): string[] {
   const set = new Set<string>()

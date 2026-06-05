@@ -1,33 +1,33 @@
-"use client"
+'use client';
 
-import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { motion } from 'framer-motion'
-import { ArrowLeft } from 'lucide-react'
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
 import {
   Book3D,
   CoverFlip,
   TallyRail,
   PraiseCard,
   useDominantColor,
-} from '@/features/books'
-import type { Book } from '@/features/books'
-import { lastAmbient, rememberAmbient } from '@/shared/lib/ambient'
-import { BookActions } from './BookActions'
-import { BookComments } from './BookComments'
+} from '@/features/books';
+import type { Book } from '@/features/books';
+import { lastAmbient, rememberAmbient } from '../lib/ambient';
+import { BookActions } from './BookActions';
+import { BookComments } from './BookComments';
 
 type UserBookData = {
-  isFavorited: boolean
-  status: 'want_to_read' | 'reading' | 'finished' | null
-  rating: number | null
-}
+  isFavorited: boolean;
+  status: 'want_to_read' | 'reading' | 'finished' | null;
+  rating: number | null;
+};
 
 type Comment = {
-  id: string
-  body: string
-  created_at: string
-  profiles: { username: string } | null
-}
+  id: string;
+  body: string;
+  created_at: string;
+  profiles: { username: string } | null;
+};
 
 export function BookDetail({
   book,
@@ -36,42 +36,44 @@ export function BookDetail({
   initialComments,
   communityRating,
 }: {
-  book: Book
-  userId: string | null
-  userBookData: UserBookData | null
-  initialComments: Comment[]
-  communityRating: number | null
+  book: Book;
+  userId: string | null;
+  userBookData: UserBookData | null;
+  initialComments: Comment[];
+  communityRating: number | null;
 }) {
-  const router = useRouter()
+  const router = useRouter();
 
-  const color = useDominantColor(book.volumeInfo.imageLinks.thumbnail)
-  const bgColor = color?.hex ?? book.dominantColor ?? lastAmbient()
+  const color = useDominantColor(book.volumeInfo.imageLinks.thumbnail);
+  const bgColor = color?.hex ?? book.dominantColor ?? lastAmbient();
 
   useEffect(() => {
-    if (bgColor) rememberAmbient(bgColor)
-  }, [bgColor])
+    if (bgColor) rememberAmbient(bgColor);
+  }, [bgColor]);
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') router.push('/library')
-    }
-    window.addEventListener('keydown', handleKey)
-    return () => window.removeEventListener('keydown', handleKey)
-  }, [router])
+      if (e.key === 'Escape') router.push('/library');
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [router]);
 
-  const { volumeInfo, praise, authorBio } = book
-  const textIsDark = color?.isDark === false
-  const fgColor = textIsDark ? 'rgba(10,5,2,0.95)' : 'rgba(245,240,228,0.95)'
+  const { volumeInfo, praise, authorBio } = book;
+  const textIsDark = color?.isDark === false;
+  const fgColor = textIsDark ? 'rgba(10,5,2,0.95)' : 'rgba(245,240,228,0.95)';
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.2 }}
-      style={{
-        '--detail-bg': bgColor ?? 'var(--color-background)',
-        '--detail-fg': fgColor,
-      } as React.CSSProperties}
+      style={
+        {
+          '--detail-bg': bgColor ?? 'var(--color-background)',
+          '--detail-fg': fgColor,
+        } as React.CSSProperties
+      }
     >
       <motion.div
         className="relative min-h-screen flex flex-col"
@@ -82,7 +84,8 @@ export function BookDetail({
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: 'radial-gradient(ellipse 80% 80% at 70% 50%, transparent 40%, rgba(0,0,0,0.35) 100%)',
+            background:
+              'radial-gradient(ellipse 80% 80% at 70% 50%, transparent 40%, rgba(0,0,0,0.35) 100%)',
           }}
         />
 
@@ -128,7 +131,9 @@ export function BookDetail({
           >
             <div>
               <span className="text-xs font-medium tracking-[0.18em] uppercase opacity-60 block mb-4">
-                {[volumeInfo.categories[0], volumeInfo.publishedDate.slice(0, 4)].filter(Boolean).join(' · ')}
+                {[volumeInfo.categories[0], volumeInfo.publishedDate.slice(0, 4)]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
               <h1 className="font-serif text-5xl md:text-6xl font-medium leading-[1.05] tracking-tight mb-3 text-balance">
                 {volumeInfo.title}
@@ -209,7 +214,9 @@ export function BookDetail({
               className="max-w-2xl"
               style={{ color: fgColor }}
             >
-              <h2 className="font-serif text-2xl font-medium mb-5 opacity-90">About the Author</h2>
+              <h2 className="font-serif text-2xl font-medium mb-5 opacity-90">
+                About the Author
+              </h2>
               <p className="leading-relaxed opacity-70">{authorBio}</p>
             </motion.section>
           )}
@@ -235,5 +242,5 @@ export function BookDetail({
         </motion.div>
       )}
     </motion.div>
-  )
+  );
 }

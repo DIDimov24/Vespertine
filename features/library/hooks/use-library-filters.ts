@@ -8,7 +8,7 @@ import {
   parseAsStringLiteral,
   useQueryStates,
 } from 'nuqs'
-import { DEFAULT_SORT, SORTS, type SortKey } from '@/shared/lib/book-facets'
+import { DEFAULT_SORT, SORTS, type SortKey } from '../lib/book-facets'
 
 /**
  * Multi-select facet keys. Each maps to a short query-string param so the
@@ -53,7 +53,6 @@ const parsers = {
   view: parseAsStringLiteral(['cover', 'spine'] as const).withDefault('cover'),
 }
 
-// Short, shareable query-string keys.
 const urlKeys = {
   sort: 'sort',
   genres: 'g',

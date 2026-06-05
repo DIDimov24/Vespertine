@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { createServerClient } from '@/shared/lib/supabase/server';
-import { fetchBook } from '@/shared/lib/google-books';
+import { fetchBook } from '@/features/books/lib/books-db';
 import { BookCard } from '@/features/books';
 import type { Book } from '@/shared/lib/types';
 
