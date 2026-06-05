@@ -1,12 +1,12 @@
-"use client"
+'use client';
 
-import { motion } from 'framer-motion'
+import { motion } from 'framer-motion';
 
 type PraiseCardProps = {
-  quote: string
-  attribution: string
-  role?: string
-}
+  quote: string;
+  attribution: string;
+  role?: string;
+};
 
 export function PraiseCard({ quote, attribution, role }: PraiseCardProps) {
   return (
@@ -21,11 +21,13 @@ export function PraiseCard({ quote, attribution, role }: PraiseCardProps) {
         &quot;{quote}&quot;
       </p>
       <div>
-        <span className="font-medium text-sm text-[var(--detail-fg)]/90">{attribution}</span>
+        <span className="font-medium text-sm text-[var(--detail-fg)]/90">
+          {attribution}
+        </span>
         {role && (
           <span className="text-xs text-[var(--detail-fg)]/50 block mt-0.5">{role}</span>
         )}
       </div>
     </motion.div>
-  )
+  );
 }

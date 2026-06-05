@@ -1,6 +1,6 @@
-"use client"
+'use client';
 
-import { cn } from '@/shared/lib/utils'
+import { cn } from '@/shared/lib/utils';
 
 export function TallyRail({ className }: { className?: string }) {
   return (
@@ -8,7 +8,7 @@ export function TallyRail({ className }: { className?: string }) {
       {Array.from({ length: 12 }).map((_, i) => (
         <div
           key={i}
-          className="bg-[var(--detail-fg)]/25"
+          className="bg-(--detail-fg)/25"
           style={{
             width: i % 5 === 4 ? 18 : 2,
             height: i % 5 === 4 ? 2 : 14,
@@ -18,5 +18,5 @@ export function TallyRail({ className }: { className?: string }) {
         />
       ))}
     </div>
-  )
+  );
 }

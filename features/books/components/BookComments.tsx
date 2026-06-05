@@ -1,16 +1,16 @@
-"use client"
+'use client';
 
-import { useState } from 'react'
-import { createClient } from '@/shared/lib/supabase/client'
-import { useAuthModal, UserAvatar } from '@/features/auth'
-import { cn } from '@/shared/lib/utils'
+import { useState } from 'react';
+import { createClient } from '@/shared/lib/supabase/client';
+import { useAuthModal, UserAvatar } from '@/features/auth';
+import { cn } from '@/shared/lib/utils';
 
 type Comment = {
-  id: string
-  body: string
-  created_at: string
-  profiles: { username: string } | null
-}
+  id: string;
+  body: string;
+  created_at: string;
+  profiles: { username: string } | null;
+};
 
 export function BookComments({
   bookId,
@@ -18,31 +18,34 @@ export function BookComments({
   initialComments,
   fgColor,
 }: {
-  bookId: string
-  userId: string | null
-  initialComments: Comment[]
-  fgColor: string
+  bookId: string;
+  userId: string | null;
+  initialComments: Comment[];
+  fgColor: string;
 }) {
-  const { open: openAuth } = useAuthModal()
-  const supabase = createClient()
-  const [comments, setComments] = useState(initialComments)
-  const [draft, setDraft] = useState('')
-  const [submitting, setSubmitting] = useState(false)
+  const { open: openAuth } = useAuthModal();
+  const supabase = createClient();
+  const [comments, setComments] = useState(initialComments);
+  const [draft, setDraft] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!userId) { openAuth(); return }
-    if (!draft.trim()) return
-    setSubmitting(true)
+    e.preventDefault();
+    if (!userId) {
+      openAuth();
+      return;
+    }
+    if (!draft.trim()) return;
+    setSubmitting(true);
     const { data, error } = await supabase
       .from('comments')
       .insert({ user_id: userId, book_id: bookId, body: draft.trim() })
       .select('id, body, created_at, profiles(username)')
-      .single()
-    setSubmitting(false)
+      .single();
+    setSubmitting(false);
     if (!error && data) {
-      setComments(prev => [data as unknown as Comment, ...prev])
-      setDraft('')
+      setComments(prev => [data as unknown as Comment, ...prev]);
+      setDraft('');
     }
   }
 
@@ -55,7 +58,9 @@ export function BookComments({
           value={draft}
           onChange={e => setDraft(e.target.value)}
           placeholder={userId ? 'Share your thoughts…' : 'Sign in to leave a comment'}
-          onClick={() => { if (!userId) openAuth() }}
+          onClick={() => {
+            if (!userId) openAuth();
+          }}
           readOnly={!userId}
           rows={3}
           className={cn(
@@ -77,7 +82,9 @@ export function BookComments({
       </form>
 
       {comments.length === 0 ? (
-        <p className="opacity-40 text-sm font-serif italic">No comments yet. Be the first.</p>
+        <p className="opacity-40 text-sm font-serif italic">
+          No comments yet. Be the first.
+        </p>
       ) : (
         <ul className="space-y-5">
           {comments.map(c => (
@@ -98,5 +105,5 @@ export function BookComments({
         </ul>
       )}
     </section>
-  )
+  );
 }

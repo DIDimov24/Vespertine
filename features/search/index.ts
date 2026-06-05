@@ -1,1 +1,1 @@
-export { SearchResults } from './components/SearchResults'
+export { SearchResults } from './components/SearchResults';

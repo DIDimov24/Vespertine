@@ -1,22 +1,22 @@
-"use client"
+'use client';
 
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { useRouter } from 'next/navigation'
-import { Book3D } from './Book3D'
-import type { Book } from '@/shared/lib/types'
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useRouter } from 'next/navigation';
+import { Book3D } from './Book3D';
+import type { Book } from '@/shared/lib/types';
 
 type BookCardProps = {
-  book: Book
-  size?: 'sm' | 'md'
-}
+  book: Book;
+  size?: 'sm' | 'md';
+};
 
 export function BookCard({ book, size = 'md' }: BookCardProps) {
-  const router = useRouter()
-  const { volumeInfo } = book
-  const [hovered, setHovered] = useState(false)
+  const router = useRouter();
+  const { volumeInfo } = book;
+  const [hovered, setHovered] = useState(false);
 
-  const glowColor = book.dominantColor ?? '#5c3a1e'
+  const glowColor = book.dominantColor ?? '#5c3a1e';
 
   return (
     <motion.div
@@ -81,5 +81,5 @@ export function BookCard({ book, size = 'md' }: BookCardProps) {
         )}
       </AnimatePresence>
     </motion.div>
-  )
+  );
 }

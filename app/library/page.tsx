@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import { fetchBooks } from '@/features/books/lib/books-db'
-import { LibraryGrid } from '@/features/library'
+import { LibraryGrid, BackToTop } from '@/features/library'
 
 type SearchParams = { [key: string]: string | string[] | undefined }
 
@@ -36,6 +36,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
           <LibraryGrid key={`${genres.join(',')}-${authors.join(',')}-${languages.join(',')}`} books={books} />
         </Suspense>
       </div>
+      <BackToTop />
     </div>
   )
 }
