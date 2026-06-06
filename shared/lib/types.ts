@@ -20,4 +20,6 @@ export type Book = {
   googleRating?: number;
   /** ISO 639-1 language code, e.g. "en". */
   language: string;
+  /** Price in USD. From books.price. */
+  price: number;
 };
