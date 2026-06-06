@@ -23,8 +23,11 @@ Feature-based. Each feature owns its components, hooks, and types, and exposes a
 
 ```
 app/                    # Next.js App Router pages
+# Pages: / · /library · /library/me · /book/[id] · /search
+# /auth/callback — Supabase OAuth callback route
 features/
   books/                # Shared book UI primitives (BookCard, Book3D, CoverFlip, etc.)
+  auth/                 # Auth feature (AuthModal, UserAvatar, useAuthModal hook)
   home/                 # Landing page sections (FeaturedHero, Manifesto, MoodStrip)
   library/              # Library browse page (filtering, sorting, grid/spine views)
   search/               # Search results UI
@@ -34,13 +37,24 @@ shared/
   lib/                  # Utilities and data
 ```
 
-### Key shared lib files
+### Key files
 
-- `shared/lib/mock-books.ts` — Single source of truth for book data. Exports `BOOKS: Book[]` and `FEATURED_BOOK`. Facet fields (`rating`, `moods`, `language`, `availability`, `addedAt`) are **derived deterministically** from seed data — do not store them manually in the seed.
-- `shared/lib/book-facets.ts` — Sort keys and facet configuration.
-- `shared/lib/search.ts` — Client-side fuzzy search (substring + ordered-subsequence fallback, diacritic-normalized).
-- `shared/lib/ambient.ts` — Ambient/dusk background helpers.
+- `shared/lib/types.ts` — `Book` type definition (single source of truth).
+- `shared/lib/supabase/client.ts` + `server.ts` — Supabase browser/server clients.
+- `features/books/lib/books-db.ts` — `fetchBooks` and `fetchBook` — all DB access. Uses Supabase FTS (`websearch` mode) for queries >3 chars; falls back to ILIKE for short queries.
+- `features/library/lib/book-facets.ts` — Sort keys, genre mapping, length buckets, facet helpers.
+- `features/books/lib/ambient.ts` — Ambient/dusk background helpers.
 - `shared/lib/shared-cover.ts` — Shared cover image utilities.
+- `features/library/actions.ts` — Server action for infinite scroll (`loadMoreBooks`).
+
+### Environment variables
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+GOOGLE_BOOKS_API_KEY=   # seed script only, not used at runtime
+```
 
 ### State management
 
@@ -60,4 +74,4 @@ Tailwind v4 (PostCSS plugin, no `tailwind.config.js`). `clsx` + `tailwind-merge`
 
 ### Book data model
 
-The `Book` type (defined in `shared/lib/mock-books.ts`) mirrors the Google Books API `volumeInfo` shape. Cover images come from Open Library (`covers.openlibrary.org`). `dominantColor` is an optional hex used for ambient color effects; `fast-average-color` can extract it at runtime too (see `features/books/hooks/use-dominant-color.ts`).
+`Book` type lives in `shared/lib/types.ts`. Mirrors Google Books `volumeInfo` shape; data seeded from Google Books API and stored in Supabase `books` table. Cover images from Open Library (`covers.openlibrary.org`) stored as URLs in DB. `dominantColor` optional hex for ambient effects; also extractable at runtime via `features/books/hooks/use-dominant-color.ts`.

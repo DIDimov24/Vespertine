@@ -12,6 +12,16 @@ type Comment = {
   profiles: { username: string } | null;
 };
 
+const MONTHS = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+function formatDate(iso: string): string {
+  const d = new Date(iso);
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
+}
+
 export function BookComments({
   bookId,
   userId,
@@ -96,7 +106,7 @@ export function BookComments({
                 <p className="text-xs opacity-50 mb-1">
                   {c.profiles?.username ?? 'Unknown'}
                   {' · '}
-                  {new Date(c.created_at).toLocaleDateString()}
+                  {formatDate(c.created_at)}
                 </p>
                 <p className="text-sm leading-relaxed opacity-80">{c.body}</p>
               </div>

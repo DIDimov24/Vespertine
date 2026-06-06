@@ -9,9 +9,10 @@ import type { Book } from '@/shared/lib/types';
 type BookCardProps = {
   book: Book;
   size?: 'sm' | 'md';
+  progress?: number;
 };
 
-export function BookCard({ book, size = 'md' }: BookCardProps) {
+export function BookCard({ book, size = 'md', progress }: BookCardProps) {
   const router = useRouter();
   const { volumeInfo } = book;
   const [hovered, setHovered] = useState(false);
@@ -20,7 +21,7 @@ export function BookCard({ book, size = 'md' }: BookCardProps) {
 
   return (
     <motion.div
-      className="flex-shrink-0 cursor-pointer relative"
+      className="shrink-0 cursor-pointer relative"
       whileHover={{ y: -16, scale: 1.07 }}
       transition={{ type: 'spring', stiffness: 280, damping: 20 }}
       onHoverStart={() => setHovered(true)}
@@ -80,6 +81,15 @@ export function BookCard({ book, size = 'md' }: BookCardProps) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {progress != null && progress > 0 && (
+        <div className="absolute bottom-0 inset-x-0 h-0.5 bg-white/10 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-(--color-primary) rounded-full"
+            style={{ width: `${Math.min(progress * 100, 100)}%` }}
+          />
+        </div>
+      )}
     </motion.div>
   );
 }

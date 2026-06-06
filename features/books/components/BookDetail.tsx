@@ -20,6 +20,7 @@ type UserBookData = {
   isFavorited: boolean;
   status: 'want_to_read' | 'reading' | 'finished' | null;
   rating: number | null;
+  currentPage: number | null;
 };
 
 type Comment = {
@@ -92,10 +93,10 @@ export function BookDetail({
         <div className="relative z-10 flex items-center min-h-screen px-6 md:px-16 pt-28 pb-16">
           <div className="hidden lg:flex flex-col items-center gap-4 mr-8 self-stretch justify-between py-8">
             <button
-              onClick={() => router.push('/library')}
+              onClick={() => router.back()}
               className="p-2 rounded-lg hover:bg-white/10 transition-colors"
               style={{ color: fgColor }}
-              aria-label="Back to library"
+              aria-label="Go back"
             >
               <ArrowLeft size={18} />
             </button>
@@ -171,6 +172,7 @@ export function BookDetail({
               userId={userId}
               initial={userBookData}
               fgColor={fgColor}
+              pageCount={volumeInfo.pageCount ?? 0}
             />
           </motion.div>
         </div>

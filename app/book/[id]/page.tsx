@@ -23,7 +23,7 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
       user
         ? supabase
             .from('user_books')
-            .select('is_favorited, status, rating')
+            .select('is_favorited, status, rating, current_page')
             .eq('user_id', user.id)
             .eq('book_id', id)
             .single()
@@ -55,6 +55,7 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
         isFavorited: userBookResult.data.is_favorited,
         status: userBookResult.data.status,
         rating: userBookResult.data.rating,
+        currentPage: userBookResult.data.current_page ?? null,
       }
     : null;
 

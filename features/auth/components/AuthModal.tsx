@@ -55,7 +55,7 @@ export function AuthModal() {
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && close()}>
-      <DialogContent className="max-w-sm rounded-2xl bg-(--color-card) border-border p-8">
+      <DialogContent className="max-w-sm rounded-2xl bg-(--color-card) border-border p-8 shadow-2xl shadow-black/40 duration-150 ease-out">
         <DialogHeader>
           <DialogTitle className="font-serif text-2xl font-medium text-(--color-foreground)">
             {mode === 'sign_in' ? 'Welcome back' : 'Create account'}

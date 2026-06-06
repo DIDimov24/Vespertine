@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { createServerClient } from '@/shared/lib/supabase/server';
 import { fetchBook } from '@/features/books/lib/books-db';
 import { BookCard } from '@/features/books';
+import { GoalStrip } from '@/features/library/components/GoalStrip';
 import type { Book } from '@/shared/lib/types';
 
 type Tab = 'favorites' | 'reading' | 'finished';
@@ -26,18 +27,28 @@ export default async function MyLibraryPage({
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('username')
+    .select('username, reading_goal')
     .eq('id', user.id)
     .single();
+
+  const { count: finishedCount } = await supabase
+    .from('user_books')
+    .select('*', { count: 'exact', head: true })
+    .eq('user_id', user.id)
+    .eq('status', 'finished');
 
   const params = await searchParams;
   const activeTab: Tab = (params.tab as Tab) ?? 'favorites';
 
-  let query = supabase.from('user_books').select('book_id').eq('user_id', user.id);
+  let query = supabase.from('user_books').select('book_id, current_page').eq('user_id', user.id);
   if (activeTab === 'favorites') query = query.eq('is_favorited', true);
   else query = query.eq('status', activeTab === 'reading' ? 'reading' : 'finished');
 
   const { data: rows } = await query;
+
+  const progressMap: Record<string, number | null> = Object.fromEntries(
+    (rows ?? []).map(r => [r.book_id, (r as { book_id: string; current_page?: number | null }).current_page ?? null])
+  );
 
   const books: Book[] = (
     await Promise.all((rows ?? []).map(r => fetchBook(r.book_id)))
@@ -53,6 +64,14 @@ export default async function MyLibraryPage({
           {profile?.username ?? 'My Library'}
         </h1>
         <p className="text-sm text-muted-foreground">{books.length} volumes</p>
+      </div>
+
+      <div className="px-8 md:px-16 mb-6">
+        <GoalStrip
+          userId={user.id}
+          initialGoal={profile?.reading_goal ?? null}
+          finishedCount={finishedCount ?? 0}
+        />
       </div>
 
       <div className="flex gap-1 px-8 md:px-16 mb-8">
@@ -86,11 +105,16 @@ export default async function MyLibraryPage({
           </div>
         ) : (
           <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {books.map(book => (
-              <li key={book.id}>
-                <BookCard book={book} />
-              </li>
-            ))}
+            {books.map(book => {
+              const cp = progressMap[book.id];
+              const pc = book.volumeInfo.pageCount;
+              const progress = cp != null && pc > 0 ? cp / pc : undefined;
+              return (
+                <li key={book.id}>
+                  <BookCard book={book} progress={progress} />
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
