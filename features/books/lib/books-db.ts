@@ -15,6 +15,7 @@ type BookRow = {
   dominant_color: string | null;
   rating: number | null;
   language: string;
+  price: number;
 };
 
 function rowToBook(row: BookRow): Book {
@@ -36,11 +37,12 @@ function rowToBook(row: BookRow): Book {
     dominantColor: row.dominant_color ?? undefined,
     googleRating: row.rating ?? undefined,
     language: row.language,
+    price: row.price,
   };
 }
 
 const COLS =
-  'id,title,authors,description,published_date,categories,page_count,thumbnail,small_cover,medium_cover,dominant_color,rating,language';
+  'id,title,authors,description,published_date,categories,page_count,thumbnail,small_cover,medium_cover,dominant_color,rating,language,price';
 
 export async function fetchBooks(
   params: {

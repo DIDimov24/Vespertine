@@ -1,111 +1,115 @@
-"use client"
+'use client';
 
-import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   AnimatePresence,
   motion,
   useReducedMotion,
   useSpring,
   useMotionValue,
-} from 'framer-motion'
-import { Moon, Sun, Search, ArrowRight } from 'lucide-react'
-import { useTheme } from './ThemeProvider'
-import { cn } from '@/shared/lib/utils'
-import { createClient } from '@/shared/lib/supabase/client'
-import { useAuthModal, UserAvatar } from '@/features/auth'
+} from 'framer-motion';
+import { Moon, Sun, Search, ArrowRight } from 'lucide-react';
+import { useTheme } from './ThemeProvider';
+import { cn } from '@/shared/lib/utils';
+import { createClient } from '@/shared/lib/supabase/client';
+import { useAuthModal, UserAvatar } from '@/features/auth';
+import { CartIcon } from '@/features/commerce';
 
 export function Navbar() {
-  const { theme, toggleTheme } = useTheme()
-  const [scrolled, setScrolled] = useState(false)
-  const [focused, setFocused] = useState(false)
-  const [query, setQuery] = useState('')
-  const router = useRouter()
+  const { theme, toggleTheme } = useTheme();
+  const [scrolled, setScrolled] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [query, setQuery] = useState('');
+  const router = useRouter();
 
-  const supabase = createClient()
-  const { open: openAuthModal } = useAuthModal()
-  const [user, setUser] = useState<{ id: string; email?: string } | null>(null)
-  const [username, setUsername] = useState<string | null>(null)
-  const [dropdownOpen, setDropdownOpen] = useState(false)
-  const [mounted, setMounted] = useState(false)
-  const reduce = useReducedMotion()
-  const inputRef = useRef<HTMLInputElement>(null)
-  const formRef = useRef<HTMLFormElement>(null)
-  const menuRef = useRef<HTMLDivElement>(null)
+  const supabase = createClient();
+  const { open: openAuthModal } = useAuthModal();
+  const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
+  const [username, setUsername] = useState<string | null>(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const reduce = useReducedMotion();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
-  const inputWidth = useMotionValue(220)
-  const springWidth = useSpring(inputWidth, { stiffness: 300, damping: 28 })
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setMounted(true))
-    return () => cancelAnimationFrame(id)
-  }, [])
+  const inputWidth = useMotionValue(220);
+  const springWidth = useSpring(inputWidth, { stiffness: 300, damping: 28 });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    const id = requestAnimationFrame(() => setMounted(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   useEffect(() => {
-    inputWidth.set(focused ? 360 : 220)
-  }, [focused, inputWidth])
+    const onScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setUser(data.user))
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
-      setUser(session?.user ?? null)
-      if (!session) { setUsername(null); return }
+    inputWidth.set(focused ? 360 : 220);
+  }, [focused, inputWidth]);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setUser(data.user));
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_, session) => {
+      setUser(session?.user ?? null);
+      if (!session) {
+        setUsername(null);
+        return;
+      }
       supabase
         .from('profiles')
         .select('username')
         .eq('id', session.user.id)
         .single()
-        .then(({ data }) => setUsername(data?.username ?? null))
-    })
-    return () => subscription.unsubscribe()
-  }, [supabase])
+        .then(({ data }) => setUsername(data?.username ?? null));
+    });
+    return () => subscription.unsubscribe();
+  }, [supabase]);
 
-  // Close the dropdown when clicking outside the search form.
   useEffect(() => {
-    if (!focused) return
+    if (!focused) return;
     const onPointer = (e: PointerEvent) => {
-      if (!formRef.current?.contains(e.target as Node)) setFocused(false)
-    }
-    document.addEventListener('pointerdown', onPointer)
-    return () => document.removeEventListener('pointerdown', onPointer)
-  }, [focused])
+      if (!formRef.current?.contains(e.target as Node)) setFocused(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    return () => document.removeEventListener('pointerdown', onPointer);
+  }, [focused]);
 
-  // Close the user menu when clicking outside it.
   useEffect(() => {
-    if (!dropdownOpen) return
+    if (!dropdownOpen) return;
     const onPointer = (e: PointerEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setDropdownOpen(false)
-    }
-    document.addEventListener('pointerdown', onPointer)
-    return () => document.removeEventListener('pointerdown', onPointer)
-  }, [dropdownOpen])
+      if (!menuRef.current?.contains(e.target as Node)) setDropdownOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointer);
+    return () => document.removeEventListener('pointerdown', onPointer);
+  }, [dropdownOpen]);
 
-  const trimmed = query.trim()
-  const open = focused && trimmed.length > 0
+  const trimmed = query.trim();
+  const open = focused && trimmed.length > 0;
 
   const goToSearch = (q: string) => {
-    const value = q.trim()
-    if (!value) return
-    router.push(`/search?q=${encodeURIComponent(value)}`)
-    setFocused(false)
-    inputRef.current?.blur()
-  }
+    const value = q.trim();
+    if (!value) return;
+    router.push(`/search?q=${encodeURIComponent(value)}`);
+    setFocused(false);
+    inputRef.current?.blur();
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    goToSearch(trimmed)
-  }
+    e.preventDefault();
+    goToSearch(trimmed);
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') setFocused(false)
-  }
+    if (e.key === 'Escape') setFocused(false);
+  };
 
   return (
     <>
@@ -175,7 +179,7 @@ export function Navbar() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-border bg-(--color-popover) shadow-2xl"
+                    className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-border bg-popover shadow-2xl"
                   >
                     <button
                       type="button"
@@ -202,12 +206,18 @@ export function Navbar() {
               )}
               aria-label="Toggle theme"
             >
-              {/* Render the icon only after mount: the server has no resolved
-                  theme, so rendering it during SSR causes a hydration mismatch. */}
               <span className="block size-4" suppressHydrationWarning>
-                {mounted ? (theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />) : null}
+                {mounted ? (
+                  theme === 'dark' ? (
+                    <Sun size={16} />
+                  ) : (
+                    <Moon size={16} />
+                  )
+                ) : null}
               </span>
             </button>
+
+            {user && <CartIcon />}
 
             {user ? (
               <div className="relative" ref={menuRef}>
@@ -216,10 +226,13 @@ export function Navbar() {
                   className="flex items-center"
                   aria-label="User menu"
                 >
-                  <UserAvatar username={username ?? user.email?.split('@')[0] ?? '?'} size={8} />
+                  <UserAvatar
+                    username={username ?? user.email?.split('@')[0] ?? '?'}
+                    size={8}
+                  />
                 </button>
                 {dropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-40 rounded-2xl border border-border bg-(--color-popover) shadow-xl py-1 z-50">
+                  <div className="absolute right-0 top-full mt-2 w-40 rounded-2xl border border-border bg-popover shadow-xl py-1 z-50">
                     <a
                       href="/library/me"
                       onClick={() => setDropdownOpen(false)}
@@ -227,8 +240,18 @@ export function Navbar() {
                     >
                       My Library
                     </a>
+                    <Link
+                      href="/account/orders"
+                      onClick={() => setDropdownOpen(false)}
+                      className="block px-4 py-2 text-sm text-(--color-foreground) hover:bg-muted/60"
+                    >
+                      Payment History
+                    </Link>
                     <button
-                      onClick={async () => { await supabase.auth.signOut(); setDropdownOpen(false) }}
+                      onClick={async () => {
+                        await supabase.auth.signOut();
+                        setDropdownOpen(false);
+                      }}
                       className="block w-full text-left px-4 py-2 text-sm text-(--color-foreground) hover:bg-muted/60"
                     >
                       Sign out
@@ -253,5 +276,5 @@ export function Navbar() {
         </motion.nav>
       </div>
     </>
-  )
+  );
 }

@@ -15,6 +15,7 @@ import type { Book } from '@/features/books';
 import { lastAmbient, rememberAmbient } from '../lib/ambient';
 import { BookActions } from './BookActions';
 import { BookComments } from './BookComments';
+import { AddToCartButton } from '@/features/commerce';
 
 type UserBookData = {
   isFavorited: boolean;
@@ -174,6 +175,8 @@ export function BookDetail({
               fgColor={fgColor}
               pageCount={volumeInfo.pageCount ?? 0}
             />
+
+            <AddToCartButton bookId={book.id} price={book.price} />
           </motion.div>
         </div>
       </motion.div>
