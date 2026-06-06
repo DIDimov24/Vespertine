@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
+import Logo from '@/public/vespertine-logo.png';
 import { useRouter } from 'next/navigation';
 import {
   AnimatePresence,
@@ -129,9 +131,17 @@ export function Navbar() {
         >
           <Link
             href="/"
-            className="font-serif text-xl font-medium tracking-tight shrink-0 text-(--color-foreground) hover:text-(--color-primary) transition-colors"
+            className="group flex items-center gap-2 shrink-0 font-serif text-xl font-medium tracking-tight text-(--color-foreground) hover:text-(--color-primary) transition-colors"
           >
-            Vespertine
+            <Image
+              src={Logo}
+              alt="Vespertine"
+              width={28}
+              height={28}
+              priority
+              className="size-7 object-contain"
+            />
+            <span className="hidden sm:inline">Vespertine</span>
           </Link>
 
           <form

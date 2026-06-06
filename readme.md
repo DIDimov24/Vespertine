@@ -2,7 +2,7 @@
 
 # Vespertine
 
-<img src="./" alt="Vespertine logo" width="200" />
+<img src="./public/vespertine-logo.png" alt="Vespertine logo" width="200" />
 
 ![Status](https://img.shields.io/badge/status-active-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-yellow.svg)
