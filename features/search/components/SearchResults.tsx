@@ -25,7 +25,12 @@ export function SearchResults({
       .withOptions({ history: 'replace', scroll: false, shallow: false }),
   )
   const [value, setValue] = useState(initialQuery)
+  const [focused, setFocused] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    inputRef.current?.focus({ preventScroll: true })
+  }, [])
 
   useEffect(() => {
     if (value === initialQuery) return
@@ -36,6 +41,12 @@ export function SearchResults({
     }, 220)
     return () => clearTimeout(t)
   }, [value, initialQuery, setUrlQuery])
+
+  const [prevInitial, setPrevInitial] = useState(initialQuery)
+  if (initialQuery !== prevInitial) {
+    setPrevInitial(initialQuery)
+    if (!focused) setValue(initialQuery)
+  }
 
   const trimmed = value.trim()
 
@@ -49,9 +60,10 @@ export function SearchResults({
         <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <input
           ref={inputRef}
-          autoFocus
           value={value}
           onChange={e => setValue(e.target.value)}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           placeholder="Search by title, author, or a phrase…"
           aria-label="Search books"
           className={cn(
@@ -93,8 +105,8 @@ export function SearchResults({
           }}
           className="mt-8 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
         >
-          {books.map(book => (
-            <SearchResultCard key={book.id} book={book} />
+          {books.map((book, i) => (
+            <SearchResultCard key={book.id} book={book} priority={i < 5} />
           ))}
         </motion.ul>
       )}

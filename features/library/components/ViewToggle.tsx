@@ -1,20 +1,14 @@
-"use client"
+'use client';
 
-import { LayoutGrid, Library } from 'lucide-react'
-import { cn } from '@/shared/lib/utils'
-import type { LibraryView } from '../hooks/use-library-filters'
+import { LayoutGrid, Library } from 'lucide-react';
+import { cn } from '@/shared/lib/utils';
+import type { LibraryView } from '../hooks/use-library-filters';
 
-export function ViewToggle({
-  view,
-  onChange,
-}: {
-  view: LibraryView
-  onChange: (view: LibraryView) => void
-}) {
+export function ViewToggle({ view, onChange }: { view: LibraryView; onChange: (view: LibraryView) => void }) {
   const options: { id: LibraryView; label: string; Icon: typeof LayoutGrid }[] = [
     { id: 'cover', label: 'Cover view', Icon: LayoutGrid },
     { id: 'spine', label: 'Spine view', Icon: Library },
-  ]
+  ];
 
   return (
     <div className="flex items-center rounded-xl border border-border/60 p-0.5" role="group" aria-label="Library view">
@@ -37,5 +31,5 @@ export function ViewToggle({
         </button>
       ))}
     </div>
-  )
+  );
 }

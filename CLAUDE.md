@@ -32,20 +32,24 @@ features/
   library/              # Library browse page (filtering, sorting, grid/spine views)
   search/               # Search results UI
 shared/
-  components/           # App shell (Navbar, Footer, ThemeProvider, DuskAmbience)
+  components/           # App shell (Navbar, Footer, DuskAmbience)
+  hooks/                # Shared hooks (useTheme — wraps next-themes)
   ui/                   # Base UI components (button, badge, card, input, dialog)
   lib/                  # Utilities and data
 ```
+
+Theming uses **next-themes** (provider mounted directly in `app/layout.tsx`); `shared/hooks/use-theme.ts` exposes a `{ theme, toggleTheme }` wrapper.
 
 ### Key files
 
 - `shared/lib/types.ts` — `Book` type definition (single source of truth).
 - `shared/lib/supabase/client.ts` + `server.ts` — Supabase browser/server clients.
-- `features/books/lib/books-db.ts` — `fetchBooks` and `fetchBook` — all DB access. Uses Supabase FTS (`websearch` mode) for queries >3 chars; falls back to ILIKE for short queries.
+- `features/books/lib/books-db.ts` — `fetchBooks`, `fetchBook`, and `fetchAllBooks` (light columns, whole library) — all DB access. Uses Supabase FTS (`websearch` mode) for queries >3 chars; falls back to ILIKE for short queries.
 - `features/library/lib/book-facets.ts` — Sort keys, genre mapping, length buckets, facet helpers.
+- `features/library/components/LibraryGrid.tsx` — Loads the whole library once and does all filtering, faceting, and sorting client-side (render-capped with a client-side "show more").
 - `features/books/lib/ambient.ts` — Ambient/dusk background helpers.
 - `shared/lib/shared-cover.ts` — Shared cover image utilities.
-- `features/library/actions.ts` — Server action for infinite scroll (`loadMoreBooks`).
+- `features/books/hooks/use-dominant-color.ts` — Resolves a cover's ambient colour with layered caching: DB `dominant_color` (passed as `initialHex`, returned synchronously, no flash) → localStorage → live `fast-average-color` sampling.
 
 ### Environment variables
 
@@ -53,7 +57,7 @@ shared/
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
-GOOGLE_BOOKS_API_KEY=   # seed script only, not used at runtime
+GOOGLE_BOOKS_API_KEY=   # was used to seed book data; not used at runtime
 ```
 
 ### State management
@@ -74,4 +78,4 @@ Tailwind v4 (PostCSS plugin, no `tailwind.config.js`). `clsx` + `tailwind-merge`
 
 ### Book data model
 
-`Book` type lives in `shared/lib/types.ts`. Mirrors Google Books `volumeInfo` shape; data seeded from Google Books API and stored in Supabase `books` table. Cover images from Open Library (`covers.openlibrary.org`) stored as URLs in DB. `dominantColor` optional hex for ambient effects; also extractable at runtime via `features/books/hooks/use-dominant-color.ts`.
+`Book` type lives in `shared/lib/types.ts`. Mirrors Google Books `volumeInfo` shape; data was seeded from the Google Books API into the Supabase `books` table (categories are raw Google Books values; `book-facets.ts` canonicalizes them via `GENRE_MAP`). Cover images come from Google Books `imageLinks` (`thumbnail` / `small` / `medium`), forced to `https` and stored as URLs in DB. `dominantColor` is the cover's average colour (hex), precomputed into `books.dominant_color` and read at SSR to drive ambient page backgrounds, with `use-dominant-color.ts` providing runtime fallback sampling + caching. The `books.fts` column backs Postgres full-text search.

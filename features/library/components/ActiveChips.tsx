@@ -1,34 +1,28 @@
-"use client"
+'use client';
 
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { X } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { X } from 'lucide-react';
 
-export type Chip = { id: string; label: string; onRemove: () => void }
+export type Chip = { id: string; label: string; onRemove: () => void };
 
 type ActiveChipsProps = {
-  chips: Chip[]
-  resultCount: number
-  total: number
-  onClearAll: () => void
-}
+  chips: Chip[];
+  resultCount: number;
+  total: number;
+  onClearAll: () => void;
+};
 
 export function ActiveChips({ chips, resultCount, total, onClearAll }: ActiveChipsProps) {
-  const reduce = useReducedMotion()
+  const reduce = useReducedMotion();
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span
-        className="text-sm text-muted-foreground"
-        role="status"
-        aria-live="polite"
-      >
+      <span className="text-sm text-muted-foreground" role="status" aria-live="polite">
         <span className="font-medium text-(--color-foreground)">{resultCount}</span>
         {resultCount === total ? ' volumes' : ` of ${total} volumes`}
       </span>
 
-      {chips.length > 0 && (
-        <span className="mx-0.5 h-4 w-px bg-border/60" aria-hidden />
-      )}
+      {chips.length > 0 && <span className="mx-0.5 h-4 w-px bg-border/60" aria-hidden />}
 
       <AnimatePresence initial={false}>
         {chips.map(chip => (
@@ -60,5 +54,5 @@ export function ActiveChips({ chips, resultCount, total, onClearAll }: ActiveChi
         </button>
       )}
     </div>
-  )
+  );
 }

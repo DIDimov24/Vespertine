@@ -3,13 +3,7 @@
 import { useState } from 'react';
 import { createClient } from '@/shared/lib/supabase/client';
 import { useAuthModal } from '../hooks/use-auth-modal';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/shared/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/shared/ui/dialog';
 import { cn } from '@/shared/lib/utils';
 
 type Mode = 'sign_in' | 'sign_up';
@@ -61,9 +55,7 @@ export function AuthModal() {
             {mode === 'sign_in' ? 'Welcome back' : 'Create account'}
           </DialogTitle>
           <DialogDescription className="text-muted-foreground">
-            {mode === 'sign_in'
-              ? 'Sign in to access your library.'
-              : 'Join to save favorites and track your reading.'}
+            {mode === 'sign_in' ? 'Sign in to access your library.' : 'Join to save favorites and track your reading.'}
           </DialogDescription>
         </DialogHeader>
 

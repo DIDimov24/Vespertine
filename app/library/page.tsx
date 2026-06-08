@@ -1,24 +1,8 @@
-import { fetchBooks } from '@/features/books/lib/books-db'
+import { fetchAllBooks } from '@/features/books/lib/books-db'
 import { LibraryGrid, BackToTop } from '@/features/library'
 
-type SearchParams = { [key: string]: string | string[] | undefined }
-
-function toArray(val: string | string[] | undefined): string[] {
-  if (!val) return []
-  return Array.isArray(val) ? val : val.split(',').filter(Boolean)
-}
-
-export default async function Library({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const params = await searchParams
-  const genres = toArray(params.g)
-  const authors = toArray(params.a)
-  const languages = toArray(params.l)
-
-  const books = await fetchBooks({
-    genres: genres.length ? genres : undefined,
-    authors: authors.length ? authors : undefined,
-    language: languages.length === 1 ? languages[0] : undefined,
-  })
+export default async function Library() {
+  const books = await fetchAllBooks()
 
   return (
     <div className="flex min-h-screen flex-col" style={{ background: 'var(--color-background)' }}>
@@ -31,7 +15,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
         </h1>
       </div>
       <div className="flex-1 px-8 pb-24 md:px-16">
-        <LibraryGrid key={`${genres.join(',')}-${authors.join(',')}-${languages.join(',')}`} books={books} />
+        <LibraryGrid books={books} />
       </div>
       <BackToTop />
     </div>

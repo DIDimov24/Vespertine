@@ -15,10 +15,7 @@ type UserBookData = {
   currentPage: number | null;
 };
 
-const STATUS_LABELS: Record<
-  NonNullable<ReadingStatus>,
-  { label: string; Icon: React.FC<{ size?: number }> }
-> = {
+const STATUS_LABELS: Record<NonNullable<ReadingStatus>, { label: string; Icon: React.FC<{ size?: number }> }> = {
   want_to_read: { label: 'Want to read', Icon: Clock },
   reading: { label: 'Reading', Icon: BookOpen },
   finished: { label: 'Finished', Icon: CheckCheck },
@@ -65,10 +62,7 @@ export function BookActions({
   ) {
     await supabase
       .from('user_books')
-      .upsert(
-        { user_id: userId!, book_id: bookId, ...patch },
-        { onConflict: 'user_id,book_id' },
-      );
+      .upsert({ user_id: userId!, book_id: bookId, ...patch }, { onConflict: 'user_id,book_id' });
   }
 
   const toggleFavorite = guard<void>(async () => {
@@ -103,9 +97,7 @@ export function BookActions({
     return Math.max(1, Math.min(n, pageCount));
   }
 
-  const progressPct = currentPage
-    ? Math.min(Math.round((currentPage / pageCount) * 100), 100)
-    : 0;
+  const progressPct = currentPage ? Math.min(Math.round((currentPage / pageCount) * 100), 100) : 0;
 
   return (
     <div className="flex flex-col gap-0 pt-1">
@@ -159,14 +151,7 @@ export function BookActions({
               className="transition-opacity hover:opacity-80"
               style={{ color: fgColor }}
             >
-              <span
-                className={cn(
-                  'text-lg',
-                  (rating ?? 0) >= star ? 'opacity-100' : 'opacity-25',
-                )}
-              >
-                ★
-              </span>
+              <span className={cn('text-lg', (rating ?? 0) >= star ? 'opacity-100' : 'opacity-25')}>★</span>
             </button>
           ))}
         </div>

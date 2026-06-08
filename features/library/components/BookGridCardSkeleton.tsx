@@ -9,5 +9,5 @@ export function BookGridCardSkeleton() {
         <div className="h-3 w-1/3 rounded bg-muted animate-pulse" />
       </div>
     </div>
-  )
+  );
 }

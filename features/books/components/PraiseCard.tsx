@@ -15,18 +15,12 @@ export function PraiseCard({ quote, attribution, role }: PraiseCardProps) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ type: 'spring', stiffness: 80, damping: 18 }}
-      className="rounded-xl p-6 border border-[var(--detail-fg)]/10 bg-[var(--detail-fg)]/5"
+      className="rounded-xl p-6 border border-(--detail-fg)/10 bg-(--detail-fg)/5"
     >
-      <p className="font-serif text-lg leading-relaxed text-[var(--detail-fg)]/80 mb-4">
-        &quot;{quote}&quot;
-      </p>
+      <p className="font-serif text-lg leading-relaxed text-(--detail-fg)/80 mb-4">&quot;{quote}&quot;</p>
       <div>
-        <span className="font-medium text-sm text-[var(--detail-fg)]/90">
-          {attribution}
-        </span>
-        {role && (
-          <span className="text-xs text-[var(--detail-fg)]/50 block mt-0.5">{role}</span>
-        )}
+        <span className="font-medium text-sm text-(--detail-fg)/90">{attribution}</span>
+        {role && <span className="text-xs text-(--detail-fg)/50 block mt-0.5">{role}</span>}
       </div>
     </motion.div>
   );

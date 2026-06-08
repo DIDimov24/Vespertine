@@ -1,10 +1,10 @@
-"use client"
+'use client';
 
-import { motion } from 'framer-motion'
-import type { Book } from '@/features/books'
-import { FeaturedHero } from './FeaturedHero'
-import { Manifesto } from './Manifesto'
-import { MoodStrip } from './MoodStrip'
+import { motion } from 'framer-motion';
+import type { Book } from '@/features/books';
+import { FeaturedHero } from './FeaturedHero';
+import { Manifesto } from './Manifesto';
+import { MoodStrip } from './MoodStrip';
 
 export function HomeSections({ featured, books }: { featured: Book; books: Book[] }) {
   return (
@@ -17,5 +17,5 @@ export function HomeSections({ featured, books }: { featured: Book; books: Book[
       <Manifesto />
       <MoodStrip books={books} />
     </motion.div>
-  )
+  );
 }

@@ -46,7 +46,7 @@ export function BookDetail({
 }) {
   const router = useRouter();
 
-  const color = useDominantColor(book.volumeInfo.imageLinks.thumbnail);
+  const color = useDominantColor(book.volumeInfo.imageLinks.thumbnail, book.dominantColor);
   const bgColor = color?.hex ?? book.dominantColor ?? lastAmbient();
 
   useEffect(() => {
@@ -92,7 +92,7 @@ export function BookDetail({
         />
 
         <div className="relative z-10 flex items-center min-h-screen px-6 md:px-16 pt-28 pb-16">
-          <div className="hidden lg:flex flex-col items-center gap-4 mr-8 self-stretch justify-between py-8">
+          <div className="hidden lg:flex flex-col items-center gap-4 mr-8 self-stretch py-8">
             <button
               onClick={() => router.back()}
               className="p-2 rounded-lg hover:bg-white/10 transition-colors"
@@ -101,13 +101,7 @@ export function BookDetail({
             >
               <ArrowLeft size={18} />
             </button>
-            <TallyRail />
-            <span
-              className="text-xs font-mono opacity-40 rotate-180 tracking-widest"
-              style={{ writingMode: 'vertical-rl', color: fgColor }}
-            >
-              ?
-            </span>
+            <TallyRail className="mt-20" />
           </div>
 
           <CoverFlip id={book.id} className="shrink-0 flex items-center justify-center">
@@ -117,10 +111,15 @@ export function BookDetail({
               author={volumeInfo.authors[0]}
               dominantColor={bgColor ?? book.dominantColor}
               size="lg"
-              rotationY={-18}
+              pageCount={volumeInfo.pageCount}
+              rotationY={-26}
               rotationX={4}
-              interactive
+              trackWindow
               rimLight
+              glare
+              openable
+              priority
+              blurb={volumeInfo.description}
             />
           </CoverFlip>
 

@@ -44,7 +44,7 @@
   }
 
   html {
-    @apply font-sans scroll-smooth antialiased;
+    @apply font-sans antialiased;
     text-rendering: optimizeLegibility;
   }
 

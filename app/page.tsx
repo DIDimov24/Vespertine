@@ -1,9 +1,9 @@
-import { fetchBooks } from '@/features/books/lib/books-db'
-import { HomeSections } from '@/features/home'
+import { fetchBooks } from '@/features/books/lib/books-db';
+import { HomeSections } from '@/features/home';
 
 export default async function Home() {
-  const books = await fetchBooks({ limit: 40 })
-  const featured = books[0] ?? null
+  const books = await fetchBooks({ limit: 40 });
+  const featured = books[0] ?? null;
 
   if (!featured) {
     return (
@@ -12,8 +12,8 @@ export default async function Home() {
           The shelves are momentarily empty. Please try again shortly.
         </p>
       </div>
-    )
+    );
   }
 
-  return <HomeSections featured={featured} books={books} />
+  return <HomeSections featured={featured} books={books} />;
 }

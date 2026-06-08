@@ -5,7 +5,7 @@ type BookRow = {
   id: string;
   title: string;
   authors: string[];
-  description: string;
+  description?: string | null;
   published_date: string;
   categories: string[];
   page_count: number;
@@ -24,7 +24,7 @@ function rowToBook(row: BookRow): Book {
     volumeInfo: {
       title: row.title,
       authors: row.authors,
-      description: row.description,
+      description: row.description ?? '',
       publishedDate: row.published_date,
       categories: row.categories,
       pageCount: row.page_count,
@@ -43,6 +43,20 @@ function rowToBook(row: BookRow): Book {
 
 const COLS =
   'id,title,authors,description,published_date,categories,page_count,thumbnail,small_cover,medium_cover,dominant_color,rating,language,price';
+
+const LIGHT_COLS =
+  'id,title,authors,published_date,categories,page_count,thumbnail,small_cover,medium_cover,dominant_color,rating,language,price';
+
+export async function fetchAllBooks(): Promise<Book[]> {
+  const supabase = await createServerClient();
+  const { data, error } = await supabase
+    .from('books')
+    .select(LIGHT_COLS)
+    .order('rating', { ascending: false, nullsFirst: false })
+    .limit(2000);
+  if (error || !data) return [];
+  return (data as BookRow[]).map(rowToBook);
+}
 
 export async function fetchBooks(
   params: {
@@ -66,7 +80,6 @@ export async function fetchBooks(
   const rawQuery = params.query?.trim() ?? '';
   if (rawQuery) {
     if (rawQuery.length <= 3) {
-      // FTS drops short/stop words — ILIKE is more useful for single-letter and short queries
       q = q.ilike('title', `%${rawQuery}%`);
     } else {
       q = q.textSearch('fts', rawQuery, { type: 'websearch', config: 'english' });

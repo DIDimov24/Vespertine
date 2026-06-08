@@ -91,11 +91,7 @@ export function GoalStrip({
         >
           <Pencil size={13} />
         </button>
-        {!exceeded && (
-          <span className="text-xs text-muted-foreground">
-            {getPaceLabel(finishedCount, goal!)}
-          </span>
-        )}
+        {!exceeded && <span className="text-xs text-muted-foreground">{getPaceLabel(finishedCount, goal!)}</span>}
       </div>
       <div className="h-1.5 w-full rounded-full bg-muted/60 overflow-hidden">
         <div

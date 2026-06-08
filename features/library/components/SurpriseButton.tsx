@@ -1,28 +1,27 @@
-"use client"
+'use client';
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { motion, useReducedMotion } from 'framer-motion'
-import { Shuffle } from 'lucide-react'
-import type { Book } from '@/shared/lib/types'
-import { cn } from '@/shared/lib/utils'
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Shuffle } from 'lucide-react';
+import type { Book } from '@/shared/lib/types';
+import { cn } from '@/shared/lib/utils';
 
-/** Picks a random book from the current results with a small shuffle animation. */
 export function SurpriseButton({ books }: { books: Book[] }) {
-  const router = useRouter()
-  const reduce = useReducedMotion()
-  const [spinning, setSpinning] = useState(false)
+  const router = useRouter();
+  const reduce = useReducedMotion();
+  const [spinning, setSpinning] = useState(false);
 
   const pick = () => {
-    if (books.length === 0 || spinning) return
-    const target = books[Math.floor(Math.random() * books.length)]
+    if (books.length === 0 || spinning) return;
+    const target = books[Math.floor(Math.random() * books.length)];
     if (reduce) {
-      router.push(`/book/${target.id}`)
-      return
+      router.push(`/book/${target.id}`);
+      return;
     }
-    setSpinning(true)
-    window.setTimeout(() => router.push(`/book/${target.id}`), 550)
-  }
+    setSpinning(true);
+    window.setTimeout(() => router.push(`/book/${target.id}`), 550);
+  };
 
   return (
     <button
@@ -43,5 +42,5 @@ export function SurpriseButton({ books }: { books: Book[] }) {
       </motion.span>
       Surprise me
     </button>
-  )
+  );
 }

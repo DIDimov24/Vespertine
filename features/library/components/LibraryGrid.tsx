@@ -1,9 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import type { Book } from '@/shared/lib/types';
-import { loadMoreBooks } from '../actions';
 import {
   bookDecade,
   decadeLabel,
@@ -22,11 +21,12 @@ import { useLibraryFilters, type FacetKey } from '../hooks/use-library-filters';
 import { FilterBar } from './FilterBar';
 import { ActiveChips, type Chip } from './ActiveChips';
 import { BookGridCard } from './BookGridCard';
-import { BookGridCardSkeleton } from './BookGridCardSkeleton';
 import { BookSpine } from './BookSpine';
 import { ViewToggle } from './ViewToggle';
 import { SurpriseButton } from './SurpriseButton';
 import type { FilterOption } from './FilterDropdown';
+
+const PAGE_SIZE = 60;
 
 const LENGTH_OPTIONS: FilterOption[] = LENGTH_BUCKETS.map(b => ({
   value: b.id,
@@ -42,74 +42,52 @@ function intersects(a: string[], b: string[]): boolean {
   return a.some(v => b.includes(v));
 }
 
-function applyFilters(
-  books: Book[],
-  filters: ReturnType<typeof useLibraryFilters>['filters'],
-): Book[] {
+function applyFilters(books: Book[], filters: ReturnType<typeof useLibraryFilters>['filters']): Book[] {
   return books.filter(book => {
-    if (filters.genres.length && !intersects(genresOf(book), filters.genres))
-      return false;
-    if (filters.decades.length && !filters.decades.includes(String(bookDecade(book))))
-      return false;
-    if (filters.authors.length && !intersects(book.volumeInfo.authors, filters.authors))
-      return false;
-    if (filters.languages.length && !filters.languages.includes(book.language))
-      return false;
-    if (
-      filters.lengths.length &&
-      !filters.lengths.includes(lengthBucket(book.volumeInfo.pageCount))
-    )
-      return false;
-    if (filters.readingMax != null && readingTimeMinutes(book) > filters.readingMax)
-      return false;
+    if (filters.genres.length && !intersects(genresOf(book), filters.genres)) return false;
+    if (filters.decades.length && !filters.decades.includes(String(bookDecade(book)))) return false;
+    if (filters.authors.length && !intersects(book.volumeInfo.authors, filters.authors)) return false;
+    if (filters.languages.length && !filters.languages.includes(book.language)) return false;
+    if (filters.lengths.length && !filters.lengths.includes(lengthBucket(book.volumeInfo.pageCount))) return false;
+    if (filters.readingMax != null && readingTimeMinutes(book) > filters.readingMax) return false;
     return true;
   });
 }
 
 export function LibraryGrid({ books }: { books: Book[] }) {
-  const { filters, toggle, removeValue, setSort, setReadingMax, setView, clearAll } =
-    useLibraryFilters();
+  const { filters, toggle, removeValue, setSort, setReadingMax, setView, clearAll } = useLibraryFilters();
   const reduce = useReducedMotion();
 
-  const [baseBooks, setBaseBooks] = useState(books);
-  const [extraBooks, setExtraBooks] = useState<Book[]>([]);
-  const [hasMore, setHasMore] = useState(books.length >= 100);
-  const [loadingMore, setLoadingMore] = useState(false);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
 
-  async function handleLoadMore() {
-    setLoadingMore(true);
-    const more = await loadMoreBooks({
-      genres: filters.genres,
-      authors: filters.authors,
-      language: filters.languages.length === 1 ? filters.languages[0] : undefined,
-      offset: baseBooks.length + extraBooks.length,
-    });
-    setExtraBooks(prev => {
-      const seen = new Set([...baseBooks, ...prev].map(b => b.id));
-      return [...prev, ...more.filter(b => !seen.has(b.id))];
-    });
-    setHasMore(more.length >= 100);
-    setLoadingMore(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  const filterSig = JSON.stringify([
+    filters.genres,
+    filters.decades,
+    filters.authors,
+    filters.languages,
+    filters.lengths,
+    filters.readingMax,
+  ]);
+  const [prevSig, setPrevSig] = useState(filterSig);
+  if (filterSig !== prevSig) {
+    setPrevSig(filterSig);
+    setVisibleCount(PAGE_SIZE);
   }
 
-  const allBooks = [...baseBooks, ...extraBooks];
-
   const options = {
-    genres: uniqueGenres(allBooks).map(g => ({ value: g, label: g })),
-    decades: uniqueDecades(allBooks).map(d => ({
-      value: String(d),
-      label: decadeLabel(d),
-    })),
-    authors: uniqueAuthors(allBooks).map(a => ({ value: a, label: a })),
-    languages: uniqueLanguages(allBooks).map(l => ({
-      value: l,
-      label: languageLabel(l),
-    })),
+    genres: uniqueGenres(books).map(g => ({ value: g, label: g })),
+    decades: uniqueDecades(books).map(d => ({ value: String(d), label: decadeLabel(d) })),
+    authors: uniqueAuthors(books).map(a => ({ value: a, label: a })),
+    languages: uniqueLanguages(books).map(l => ({ value: l, label: languageLabel(l) })),
     lengths: LENGTH_OPTIONS,
   };
 
   const readingBounds = (() => {
-    const times = allBooks.map(readingTimeMinutes);
+    const times = books.map(readingTimeMinutes);
     if (times.length === 0) return { min: 0, max: 600 };
     return {
       min: Math.floor(Math.min(...times) / 30) * 30,
@@ -117,10 +95,9 @@ export function LibraryGrid({ books }: { books: Book[] }) {
     };
   })();
 
-  const results = [
-    ...applyFilters(baseBooks, filters).sort(sortComparator(filters.sort)),
-    ...applyFilters(extraBooks, filters),
-  ];
+  const results = applyFilters(books, filters).sort(sortComparator(filters.sort));
+  const visible = results.slice(0, visibleCount);
+  const hasMore = results.length > visibleCount;
 
   const chips: Chip[] = (() => {
     const out: Chip[] = [];
@@ -158,18 +135,11 @@ export function LibraryGrid({ books }: { books: Book[] }) {
         </div>
       </div>
 
-      <ActiveChips
-        chips={chips}
-        resultCount={results.length}
-        total={allBooks.length}
-        onClearAll={clearAll}
-      />
+      <ActiveChips chips={chips} resultCount={results.length} total={books.length} onClearAll={clearAll} />
 
       {results.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 py-20 text-center">
-          <p className="font-serif text-xl text-(--color-foreground)">
-            No volumes match those filters
-          </p>
+          <p className="font-serif text-xl text-(--color-foreground)">No volumes match those filters</p>
           <button
             type="button"
             onClick={clearAll}
@@ -187,36 +157,30 @@ export function LibraryGrid({ books }: { books: Book[] }) {
           transition={{ duration: 0.35 }}
           className="flex flex-wrap items-end gap-1.5 rounded-2xl border-b-4 border-(--color-primary)/30 bg-black/3 px-3 pb-1 pt-6 dark:bg-white/2"
         >
-          {results.map(book => (
+          {visible.map(book => (
             <BookSpine key={book.id} book={book} />
           ))}
         </motion.div>
       ) : (
         <ul className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-          {results.map(book => (
+          {visible.map((book, i) => (
             <motion.li
               key={book.id}
               initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: 'spring', stiffness: 120, damping: 18 }}
             >
-              <BookGridCard book={book} />
+              <BookGridCard book={book} priority={i < 6} />
             </motion.li>
           ))}
-          {loadingMore &&
-            Array.from({ length: 12 }).map((_, i) => (
-              <li key={`skeleton-${i}`}>
-                <BookGridCardSkeleton />
-              </li>
-            ))}
         </ul>
       )}
 
-      {hasMore && !loadingMore && (
+      {hasMore && (
         <div className="flex justify-center pt-4 pb-2">
           <button
             type="button"
-            onClick={handleLoadMore}
+            onClick={() => setVisibleCount(c => c + PAGE_SIZE)}
             className="rounded-2xl border border-border bg-(--color-card) px-8 py-3 text-sm font-medium text-(--color-foreground) transition-colors hover:border-(--color-primary)/50 hover:bg-(--color-primary)/5"
           >
             Show more

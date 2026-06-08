@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Logo from '@/public/vespertine-logo.png';
 import { useRouter } from 'next/navigation';
+import { parseAsString, useQueryState } from 'nuqs';
 import {
   AnimatePresence,
   motion,
@@ -13,7 +14,7 @@ import {
   useMotionValue,
 } from 'framer-motion';
 import { Moon, Sun, Search, ArrowRight } from 'lucide-react';
-import { useTheme } from './ThemeProvider';
+import { useTheme } from '../hooks/use-theme';
 import { cn } from '@/shared/lib/utils';
 import { createClient } from '@/shared/lib/supabase/client';
 import { useAuthModal, UserAvatar } from '@/features/auth';
@@ -23,8 +24,19 @@ export function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [query, setQuery] = useState('');
   const router = useRouter();
+
+  // Reflect the live search query (`?q=`) in the navbar input — so typing on
+  // the search page updates the navbar too. Synced during render (React's
+  // recommended pattern) and skipped while focused so it never clobbers what
+  // the user is actively typing here.
+  const [urlQuery] = useQueryState('q', parseAsString.withDefault(''));
+  const [query, setQuery] = useState(urlQuery);
+  const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
+  if (urlQuery !== prevUrlQuery) {
+    setPrevUrlQuery(urlQuery);
+    if (!focused) setQuery(urlQuery);
+  }
 
   const supabase = createClient();
   const { open: openAuthModal } = useAuthModal();

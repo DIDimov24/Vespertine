@@ -1,5 +1,5 @@
-const CARD_COUNT = 12
-const TABS = ['Favorites', 'Reading', 'Finished']
+const CARD_COUNT = 12;
+const TABS = ['Favorites', 'Reading', 'Finished'];
 
 function BookCardSkeleton() {
   return (
@@ -10,7 +10,7 @@ function BookCardSkeleton() {
         <div className="h-3.5 w-2/3 rounded bg-muted animate-pulse" />
       </div>
     </div>
-  )
+  );
 }
 
 export default function MyLibraryLoading() {
@@ -23,10 +23,7 @@ export default function MyLibraryLoading() {
 
       <div className="flex gap-1 px-8 md:px-16 mb-8">
         {TABS.map((tab, i) => (
-          <div
-            key={tab}
-            className={`h-9 w-24 rounded-xl animate-pulse ${i === 0 ? 'bg-primary/30' : 'bg-muted'}`}
-          />
+          <div key={tab} className={`h-9 w-24 rounded-xl animate-pulse ${i === 0 ? 'bg-primary/30' : 'bg-muted'}`} />
         ))}
       </div>
 
@@ -40,5 +37,5 @@ export default function MyLibraryLoading() {
         </ul>
       </div>
     </div>
-  )
+  );
 }

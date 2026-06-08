@@ -1,4 +1,4 @@
 export { Navbar } from './components/Navbar';
 export { Footer } from './components/Footer';
-export { ThemeProvider, useTheme } from './components/ThemeProvider';
+export { useTheme } from './hooks/use-theme';
 export { DuskAmbience } from './components/DuskAmbience';

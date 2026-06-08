@@ -12,10 +12,7 @@ type Comment = {
   profiles: { username: string } | null;
 };
 
-const MONTHS = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function formatDate(iso: string): string {
   const d = new Date(iso);
@@ -92,16 +89,12 @@ export function BookComments({
       </form>
 
       {comments.length === 0 ? (
-        <p className="opacity-40 text-sm font-serif italic">
-          No comments yet. Be the first.
-        </p>
+        <p className="opacity-40 text-sm font-serif italic">No comments yet. Be the first.</p>
       ) : (
         <ul className="space-y-5">
           {comments.map(c => (
             <li key={c.id} className="flex gap-3">
-              {c.profiles?.username && (
-                <UserAvatar username={c.profiles.username} size={8} />
-              )}
+              {c.profiles?.username && <UserAvatar username={c.profiles.username} size={8} />}
               <div>
                 <p className="text-xs opacity-50 mb-1">
                   {c.profiles?.username ?? 'Unknown'}

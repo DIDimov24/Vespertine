@@ -48,9 +48,12 @@ export function BookCard({ book, size = 'md', progress }: BookCardProps) {
         author={volumeInfo.authors[0]}
         dominantColor={book.dominantColor}
         size={size}
-        rotationY={-22}
+        pageCount={volumeInfo.pageCount}
+        maxDepthFactor={1.5}
+        rotationY={-26}
         rotationX={4}
         interactive
+        glare
       />
 
       <AnimatePresence>

@@ -1,13 +1,10 @@
-import { BookGridCardSkeleton } from '@/features/library'
+import { BookGridCardSkeleton } from '@/features/library';
 
 const CARD_COUNT = 18;
 
 export default function LibraryLoading() {
   return (
-    <div
-      className="flex min-h-screen flex-col"
-      style={{ background: 'var(--color-background)' }}
-    >
+    <div className="flex min-h-screen flex-col" style={{ background: 'var(--color-background)' }}>
       <div className="px-8 pb-10 pt-28 md:px-16">
         <div className="mb-3 h-3 w-20 rounded bg-muted animate-pulse" />
         <div className="h-14 w-72 rounded-lg bg-muted animate-pulse md:h-16 md:w-96" />

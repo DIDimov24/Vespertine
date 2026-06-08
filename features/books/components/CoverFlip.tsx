@@ -9,15 +9,7 @@ import { takeCover } from '@/shared/lib/shared-cover';
  * clicked in the Library/hero (if any) so the cover appears to fly and scale
  * into place. Falls back to a gentle scale/fade when arriving directly.
  */
-export function CoverFlip({
-  id,
-  children,
-  className,
-}: {
-  id: string;
-  children: ReactNode;
-  className?: string;
-}) {
+export function CoverFlip({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
@@ -51,11 +43,7 @@ export function CoverFlip({
   }, [id, reduce, x, y, scale, opacity]);
 
   return (
-    <motion.div
-      ref={ref}
-      className={className}
-      style={{ x, y, scale, opacity, transformOrigin: 'center center' }}
-    >
+    <motion.div ref={ref} className={className} style={{ x, y, scale, opacity, transformOrigin: 'center center' }}>
       {children}
     </motion.div>
   );
