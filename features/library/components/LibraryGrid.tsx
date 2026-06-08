@@ -16,6 +16,8 @@ import {
   uniqueGenres,
   uniqueLanguages,
   LENGTH_BUCKETS,
+  MATCH_SORT,
+  SORTS,
 } from '../lib/book-facets';
 import { useLibraryFilters, type FacetKey } from '../hooks/use-library-filters';
 import { FilterBar } from './FilterBar';
@@ -54,8 +56,11 @@ function applyFilters(books: Book[], filters: ReturnType<typeof useLibraryFilter
   });
 }
 
-export function LibraryGrid({ books }: { books: Book[] }) {
-  const { filters, toggle, removeValue, setSort, setReadingMax, setView, clearAll } = useLibraryFilters();
+export function LibraryGrid({ books, scores }: { books: Book[]; scores?: Record<string, number> }) {
+  const recommend = scores != null;
+  const { filters, toggle, removeValue, setSort, setReadingMax, setView, clearAll } = useLibraryFilters(
+    recommend ? 'match' : undefined,
+  );
   const reduce = useReducedMotion();
 
   useEffect(() => {
@@ -95,7 +100,7 @@ export function LibraryGrid({ books }: { books: Book[] }) {
     };
   })();
 
-  const results = applyFilters(books, filters).sort(sortComparator(filters.sort));
+  const results = applyFilters(books, filters).sort(sortComparator(filters.sort, scores));
   const visible = results.slice(0, visibleCount);
   const hasMore = results.length > visibleCount;
 
@@ -128,6 +133,7 @@ export function LibraryGrid({ books }: { books: Book[] }) {
           onToggle={toggle}
           onSort={setSort}
           onReadingMax={setReadingMax}
+          sorts={recommend ? [MATCH_SORT, ...SORTS] : SORTS}
         />
         <div className="flex items-center gap-2.5">
           <SurpriseButton books={results} />
