@@ -16,7 +16,7 @@
 ![shadcn/ui](https://img.shields.io/badge/-shadcn-000?logo=shadcnui)
 ![Framer Motion](https://img.shields.io/badge/-Framer_Motion-000?logo=framer)
 
-<a href="">
+<a href="https://vespertine-book-library.vercel.app">
   <img src="https://img.shields.io/badge/View_Website-181717?style=for-the-badge&logo=vercel&logoColor=white" alt="View Website" />
 </a>
 
@@ -42,7 +42,16 @@
 
 ### The project
 
-**NOT AVAILABLE YET**
+Vespertine is a web app for finding, collecting, and reading books, with a calm, dusk-themed look - 3D book covers and ambient background colours taken from each cover.
+
+With Vespertine you can:
+
+- **Browse the library** - filter and sort by genre, mood, and length, in a grid or a spine (shelf) view.
+- **Search** - find books fast with Postgres full-text search.
+- **Open a book** - read its details and turn the cover in 3D.
+- **Track your reading** - save your progress and set a yearly reading goal.
+- **Buy books** - add titles to a cart, check out, and see past orders.
+- **Sign in** - log in with GitHub (or email and password) through Supabase Auth to keep your own library.
 
 ### Folder Structure
 
@@ -64,11 +73,42 @@ shared/
 
 ### Artificial Intelligence
 
-**NOT AVAILABLE YET**
+For this project we used **[Claude Code](https://claude.com/claude-code)**, only as a tool. Mostly for working with Supabase, the 3D book models, the design (we gave it reference designs to follow), and some of the Next.js components.
+
+We guide it with a [`CLAUDE.md`](CLAUDE.md) file and a few plugins and skills that live in the repo:
+
+- [`CLAUDE.md`](CLAUDE.md)
+- Supabase plugin - [`.claude/settings.json`](.claude/settings.json) (`supabase@claude-plugins-official`)
+- Agent skills - [`.agents/skills/`](.agents/skills), tracked in `skills-lock.json` (from [`supabase/agent-skills`](https://github.com/supabase/agent-skills)):
+  - `supabase`
+  - `supabase-postgres-best-practices`
 
 ## APIs
 
-**NOT AVAILABLE YET**
+Vespertine uses the **Google Books API**, but not at runtime. We used it once to **seed** our own **Supabase** database. This means we called Google Books to collect the book data (titles, authors, categories, cover images, etc.), and then saved everything into the Supabase `books` table.
+
+After that, the app only reads from Supabase. So the live website does **not** call Google Books - it is fast, works offline from Google, and we control the data. We also precompute extra fields, like each cover's main colour (`dominant_color`), which drives the ambient page backgrounds, and a full-text search column (`fts`) used for search.
+
+```mermaid
+flowchart LR
+    GB[Google Books API]
+    Seed[Seed script]
+    DB[(Supabase<br/>books table)]
+    App[Vespertine app]
+    User((User))
+
+    GB -- "one-time fetch" --> Seed
+    Seed -- "insert book data" --> DB
+    App -- "read books / search" --> DB
+    User -- "browse / search" --> App
+    App -- "render UI" --> User
+```
+
+| Field | Where it comes from |
+| --- | --- |
+| Title, author, categories, cover | Google Books `volumeInfo` (seeded into Supabase) |
+| `dominant_color` | Precomputed average colour of the cover |
+| `fts` | Postgres full-text search column |
 
 ## Getting Started
 
