@@ -141,7 +141,7 @@ export function LibraryGrid({ books, scores }: { books: Book[]; scores?: Record<
         </div>
       </div>
 
-      <ActiveChips chips={chips} resultCount={results.length} total={books.length} onClearAll={clearAll} />
+      <ActiveChips chips={chips} resultCount={visible.length} total={books.length} onClearAll={clearAll} />
 
       {results.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 py-20 text-center">

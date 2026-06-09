@@ -49,13 +49,20 @@ const LIGHT_COLS =
 
 export async function fetchAllBooks(): Promise<Book[]> {
   const supabase = await createServerClient();
-  const { data, error } = await supabase
-    .from('books')
-    .select(LIGHT_COLS)
-    .order('rating', { ascending: false, nullsFirst: false })
-    .limit(2000);
-  if (error || !data) return [];
-  return (data as BookRow[]).map(rowToBook);
+  const PAGE = 1000;
+  const rows: BookRow[] = [];
+  for (let offset = 0; ; offset += PAGE) {
+    const { data, error } = await supabase
+      .from('books')
+      .select(LIGHT_COLS)
+      .order('rating', { ascending: false, nullsFirst: false })
+      .order('id', { ascending: true })
+      .range(offset, offset + PAGE - 1);
+    if (error || !data) break;
+    rows.push(...(data as BookRow[]));
+    if (data.length < PAGE) break;
+  }
+  return rows.map(rowToBook);
 }
 
 export async function fetchBooks(

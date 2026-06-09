@@ -4,9 +4,6 @@ import { fetchAllBooks } from '@/features/books/lib/books-db';
 import { LibraryGrid, BackToTop } from '@/features/library';
 import { recommendBooks, RecommendationsEmptyState, type SignalInput } from '@/features/recommendations';
 
-// Rank the full catalog server-side but ship only the top matches to the
-// client. The grid shows 60 initially and reveals the rest in pages of 60 via
-// "Show more" — the catalog itself is never sent to the browser.
 const MAX_MATCHES = 240;
 
 export default async function RecommendationsPage() {
@@ -16,13 +13,11 @@ export default async function RecommendationsPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect('/');
 
-  // Gather taste signals: shelves/favorites/ratings from user_books …
   const { data: userBooks } = await supabase
     .from('user_books')
     .select('book_id, is_favorited, status, rating')
     .eq('user_id', user.id);
 
-  // … and owned books from the user's orders.
   const { data: orderRows } = await supabase.from('orders').select('id').eq('user_id', user.id);
   const orderIds = (orderRows ?? []).map(o => o.id as string);
   let ownedIds: string[] = [];
@@ -31,7 +26,6 @@ export default async function RecommendationsPage() {
     ownedIds = [...new Set((items ?? []).map(i => i.book_id as string))];
   }
 
-  // Merge into one signal per book.
   const signalsById = new Map<string, SignalInput>();
   const ensure = (bookId: string): SignalInput => {
     let s = signalsById.get(bookId);
@@ -65,7 +59,7 @@ export default async function RecommendationsPage() {
           For You
         </h1>
         <p className="mt-3 max-w-md text-sm text-muted-foreground">
-          Chosen from your favorites, shelves, ratings and library — matched on author, genre, era and length.
+          Chosen from your favorites, shelves, ratings and library - matched on author, genre, era and length.
         </p>
       </div>
       <div className="flex-1 px-8 pb-24 md:px-16">
