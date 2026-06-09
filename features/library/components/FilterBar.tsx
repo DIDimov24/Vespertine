@@ -12,6 +12,7 @@ type FilterBarProps = {
   onToggle: (key: FacetKey, value: string) => void;
   onSort: (sort: SortKey) => void;
   onReadingMax: (minutes: number | null) => void;
+  sorts?: { id: SortKey; label: string }[];
 };
 
 const FACET_ORDER: { key: FacetKey; label: string }[] = [
@@ -22,7 +23,15 @@ const FACET_ORDER: { key: FacetKey; label: string }[] = [
   { key: 'lengths', label: 'Length' },
 ];
 
-export function FilterBar({ filters, options, readingBounds, onToggle, onSort, onReadingMax }: FilterBarProps) {
+export function FilterBar({
+  filters,
+  options,
+  readingBounds,
+  onToggle,
+  onSort,
+  onReadingMax,
+  sorts = SORTS,
+}: FilterBarProps) {
   const sliderValue = filters.readingMax ?? readingBounds.max;
 
   return (
@@ -36,7 +45,7 @@ export function FilterBar({ filters, options, readingBounds, onToggle, onSort, o
           className="cursor-pointer bg-transparent pr-1 text-(--color-foreground) outline-none"
           aria-label="Sort by"
         >
-          {SORTS.map(s => (
+          {sorts.map(s => (
             <option key={s.id} value={s.id} className="bg-popover">
               {s.label}
             </option>

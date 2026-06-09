@@ -255,6 +255,13 @@ export function Navbar() {
                 </button>
                 {dropdownOpen && (
                   <div className="absolute right-0 top-full mt-2 w-40 rounded-2xl border border-border bg-popover shadow-xl py-1 z-50">
+                    <Link
+                      href="/recommendations"
+                      onClick={() => setDropdownOpen(false)}
+                      className="block px-4 py-2 text-sm text-(--color-foreground) hover:bg-muted/60"
+                    >
+                      For You
+                    </Link>
                     <a
                       href="/library/me"
                       onClick={() => setDropdownOpen(false)}

@@ -108,6 +108,7 @@ export function genresOf(book: Book): string[] {
 }
 
 export type SortKey =
+  | 'match'
   | 'title-asc'
   | 'title-desc'
   | 'author-asc'
@@ -118,6 +119,13 @@ export type SortKey =
   | 'rating-desc';
 
 export const DEFAULT_SORT: SortKey = 'title-asc';
+
+/**
+ * "Best match" sort — only meaningful on the recommendations page, where each
+ * book carries a match score. Kept out of {@link SORTS} so the library's sort
+ * dropdown never shows it; the recommendations grid prepends it explicitly.
+ */
+export const MATCH_SORT: { id: SortKey; label: string } = { id: 'match', label: 'Best match' };
 
 export const SORTS: { id: SortKey; label: string }[] = [
   { id: 'title-asc', label: 'Title · A–Z' },
@@ -130,8 +138,14 @@ export const SORTS: { id: SortKey; label: string }[] = [
   { id: 'rating-desc', label: 'Rating' },
 ];
 
-export function sortComparator(key: SortKey): (a: Book, b: Book) => number {
+export function sortComparator(
+  key: SortKey,
+  scores?: Record<string, number>,
+): (a: Book, b: Book) => number {
   switch (key) {
+    case 'match':
+      return (a, b) =>
+        (scores?.[b.id] ?? 0) - (scores?.[a.id] ?? 0) || a.volumeInfo.title.localeCompare(b.volumeInfo.title);
     case 'title-desc':
       return (a, b) => b.volumeInfo.title.localeCompare(a.volumeInfo.title);
     case 'author-asc':

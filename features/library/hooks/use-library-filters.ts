@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 import { parseAsArrayOf, parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
-import { DEFAULT_SORT, SORTS, type SortKey } from '../lib/book-facets';
+import { DEFAULT_SORT, MATCH_SORT, SORTS, type SortKey } from '../lib/book-facets';
 
 export type FacetKey = 'genres' | 'decades' | 'authors' | 'languages' | 'lengths';
 
@@ -16,12 +16,12 @@ export type LibraryFilters = Record<FacetKey, string[]> & {
 
 const FACET_KEYS: FacetKey[] = ['genres', 'decades', 'authors', 'languages', 'lengths'];
 
-const SORT_KEYS = SORTS.map(s => s.id) as SortKey[];
+const SORT_KEYS = [...SORTS, MATCH_SORT].map(s => s.id) as SortKey[];
 
 const facetParser = parseAsArrayOf(parseAsString).withDefault([]);
 
-const parsers = {
-  sort: parseAsStringLiteral(SORT_KEYS).withDefault(DEFAULT_SORT),
+const buildParsers = (defaultSort: SortKey) => ({
+  sort: parseAsStringLiteral(SORT_KEYS).withDefault(defaultSort),
   genres: facetParser,
   decades: facetParser,
   authors: facetParser,
@@ -29,7 +29,7 @@ const parsers = {
   lengths: facetParser,
   readingMax: parseAsInteger,
   view: parseAsStringLiteral(['cover', 'spine'] as const).withDefault('cover'),
-};
+});
 
 const urlKeys = {
   sort: 'sort',
@@ -42,8 +42,8 @@ const urlKeys = {
   view: 'view',
 };
 
-export function useLibraryFilters() {
-  const [filters, setFilters] = useQueryStates(parsers, {
+export function useLibraryFilters(defaultSort: SortKey = DEFAULT_SORT) {
+  const [filters, setFilters] = useQueryStates(buildParsers(defaultSort), {
     urlKeys,
     history: 'replace',
     scroll: false,
