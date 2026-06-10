@@ -145,10 +145,8 @@ Then open your browser at http://localhost:3000.
 
 ### Documentation
 
-**NOT AVAILABLE YET**
-
 - **Project Documentation** - [Vespertine_Documentation.docx]()
-- **Project Presentation** - [Vespertine_Presentation.pptx]()
+- **Project Presentation** - [Vespertine_Presentation.pptx](https://canva.link/skxkreggos26c1g)
 
 ### License
 
@@ -156,7 +154,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ### Contributors
 
-- [Denislav Dimov](https://github.com/didimov24) - Scrum Trainer
+- [Denislav Dimov](https://github.com/didimov24) - Scrum Master
 - [Georgi Georgiev](https://github.com/gageorgiev24) - JavaScript developer
 - [Vsevolod Bolotov](https://github.com/vybolotov24) - CSS developer
 - [Dimitar Rusev](https://github.com/ddrusev24) - HTML developer
