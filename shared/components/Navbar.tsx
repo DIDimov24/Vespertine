@@ -151,7 +151,7 @@ export function Navbar() {
               width={28}
               height={28}
               priority
-              className="size-7 object-contain"
+              className="size-7 object-contain not-dark:invert"
             />
             <span className="hidden sm:inline">Vespertine</span>
           </Link>

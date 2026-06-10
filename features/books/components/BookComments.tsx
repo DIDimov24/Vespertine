@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { createClient } from '@/shared/lib/supabase/client';
 import { useAuthModal, UserAvatar } from '@/features/auth';
 import { cn } from '@/shared/lib/utils';
+import { adaptiveTextColor } from '@/shared/lib/adaptive-color';
 
 type Comment = {
   id: string;
@@ -81,7 +82,7 @@ export function BookComments({
             type="submit"
             disabled={submitting || !draft.trim()}
             className="px-5 py-2 rounded-xl text-sm font-medium transition-opacity disabled:opacity-40"
-            style={{ background: fgColor, color: 'var(--color-background)' }}
+            style={{ background: fgColor, color: adaptiveTextColor(fgColor) }}
           >
             {submitting ? '…' : 'Post'}
           </button>
