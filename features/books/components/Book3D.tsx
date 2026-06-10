@@ -23,15 +23,10 @@ type Book3DProps = {
   rotationX?: number;
   interactive?: boolean;
   trackWindow?: boolean;
-  /** Caps the page-count depth scaling; lower keeps dense grids tidy. */
   maxDepthFactor?: number;
-  /** Periodic specular glint sweeping across the cover (for a hero book). */
   sheenSweep?: boolean;
-  /** Cursor-tracked specular highlight (foil/lenticular look) on the cover. */
   glare?: boolean;
-  /** Front cover swings open on hover/tap, revealing the first page. */
   openable?: boolean;
-  /** Text shown on the revealed inside page when `openable`. */
   blurb?: string;
   priority?: boolean;
   overrideRotateY?: MotionValue<number>;
@@ -124,7 +119,6 @@ export function Book3D({
   const springY = useSpring(mouseX, { stiffness: 400, damping: 16 });
   const springX = useSpring(mouseY, { stiffness: 400, damping: 16 });
 
-  // Cursor position over the cover (percent), driving the holographic glare.
   const glareX = useMotionValue(50);
   const glareY = useMotionValue(50);
   const glareOpacity = useMotionValue(0);
@@ -135,7 +129,6 @@ export function Book3D({
     glareY.set(Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100)));
   };
 
-  // tilts the book toward the pointer wherever it is
   useEffect(() => {
     if (!trackWindow || reduce) return;
     const clamp = (v: number) => Math.max(-1, Math.min(1, v));
@@ -153,7 +146,6 @@ export function Book3D({
     };
     window.addEventListener('mousemove', onMove, { passive: true });
     return () => window.removeEventListener('mousemove', onMove);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trackWindow, reduce, rotationY, rotationX, glare]);
 
   const handlePointerMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -182,7 +174,6 @@ export function Book3D({
     mouseY.set(rotationX);
   };
 
-  // Tap-to-toggle so touch devices (no hover) can still open the cover.
   const handleClick = () => {
     if (openable && !onClick && !reduce) setOpen(o => !o);
     onClick?.();
@@ -206,8 +197,6 @@ export function Book3D({
       ref={ref}
       className={cn('relative select-none', className)}
       style={{
-        // Layout box tracks the cover, not the depth, so grids of mixed page
-        // counts stay uniform; the spine simply extends into the surrounding gap.
         width: W + 30,
         height: H + 30,
         perspective: 1300,
@@ -245,7 +234,7 @@ export function Book3D({
         whileHover={interactive ? { scale: 1.03 } : undefined}
         transition={{ type: 'spring', stiffness: 120, damping: 14 }}
       >
-        {/* COVER LEAF — printed front + endpaper, hinged at the spine so it opens */}
+
         <motion.div
           style={{
             position: 'absolute',
@@ -381,7 +370,6 @@ export function Book3D({
           )}
         </motion.div>
 
-        {/* INSIDE PAGE — revealed once the cover swings open */}
         {openable && (
           <div
             style={{

@@ -4,11 +4,6 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { takeCover } from '@/shared/lib/shared-cover';
 
-/**
- * Wraps the detail-page cover and, on mount, runs a FLIP from the rect the user
- * clicked in the Library/hero (if any) so the cover appears to fly and scale
- * into place. Falls back to a gentle scale/fade when arriving directly.
- */
 export function CoverFlip({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
